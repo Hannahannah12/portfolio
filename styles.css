@@ -1,0 +1,1359 @@
+/* ============================================================
+   Xiaohan Sun — portfolio shared styles
+   ============================================================ */
+
+@font-face {
+  font-family: "PP Writer Text";
+  src: url("public/fonts/PPWriter-ThinText.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "PP Writer Text";
+  src: url("public/fonts/PPWriter-RegularText.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "PP Writer Text";
+  src: url("public/fonts/PPWriter-BoldText.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "PP Supply Mono";
+  src: url("public/fonts/PPSupplyMono-Ultralight.otf") format("opentype");
+  font-weight: 200;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "PP Supply Mono";
+  src: url("public/fonts/PPSupplyMono-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "PP NeueBit";
+  src: url("public/fonts/PPNeueBit-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "PP Mondwest";
+  src: url("public/fonts/PPMondwest-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --bg: #0a0a0a;
+  --bg-2: #141414;
+  --fg: #f0f0f0;
+  --fg-dim: #8c8c8c;
+  --line: rgba(255, 255, 255, 0.14);
+  --accent: #f0f0f0;
+  --wrap: 1100px;
+  --pad: 32px;
+  --nav-pad: 24px;
+  --body: "PP Writer Text", Georgia, "Times New Roman", serif;
+  --display: "PP Supply Mono", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ui-sans: "PP Supply Mono", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --pixel: "Doto", "PP NeueBit", "PP Supply Mono", monospace;
+  --display-alt: "PP Mondwest", "PP Writer Text", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html {
+  scroll-behavior: smooth;
+  /* Hide the native scrollbar site-wide (the custom scroll-rail / index UI is
+     the affordance). Keeping it permanently hidden — rather than letting it pop
+     in once JS makes the deck scrollable — also keeps the content box a constant
+     (full) width from first paint, so centred titles/numbers don't shift on load. */
+  overflow-y: scroll;
+  scrollbar-width: none;      /* Firefox */
+  -ms-overflow-style: none;   /* old Edge / IE */
+}
+html::-webkit-scrollbar { width: 0; height: 0; }  /* Chrome / Safari / new Edge */
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip; /* clip (not hidden) so position:sticky panels still work */
+}
+
+a { color: inherit; }
+.mono { font-family: var(--ui-sans); font-weight: 200; }
+.dot { font-family: var(--pixel); font-weight: 700; }
+
+.cursor-crosshair {
+  --cx: -100px;
+  --cy: -100px;
+  --cursor-size: 22px;
+  --cursor-rgb: 255, 255, 255;
+  --cursor-line-opacity: 0.15;
+  --cursor-mark-opacity: 0.48;
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  font-family: var(--ui-sans);
+}
+body.nav-dark .cursor-crosshair,
+body.detail-page.theme-light .cursor-crosshair {
+  --cursor-rgb: 20, 20, 20;
+  --cursor-line-opacity: 0.14;
+  --cursor-mark-opacity: 0.42;
+}
+body.nav-light .cursor-crosshair,
+body.detail-page:not(.theme-light) .cursor-crosshair {
+  --cursor-rgb: 244, 244, 244;
+  --cursor-line-opacity: 0.17;
+  --cursor-mark-opacity: 0.5;
+}
+.cursor-crosshair.is-visible { opacity: 1; }
+.cursor-crosshair.is-active {
+  --cursor-line-opacity: 0.28;
+  --cursor-mark-opacity: 0.78;
+}
+.cursor-crosshair.is-idle {
+  --cursor-line-opacity: 0.014;
+  --cursor-mark-opacity: 0.04;
+  opacity: 1;
+}
+.cursor-crosshair.is-idle .cursor-crosshair__line {
+  opacity: 0.42;
+}
+.cursor-crosshair.is-idle .cursor-crosshair__mark {
+  opacity: 0.34;
+}
+.cursor-crosshair.is-idle .cursor-crosshair__coord,
+.cursor-crosshair.is-idle .cursor-crosshair__label {
+  opacity: 0;
+}
+.cursor-crosshair__line {
+  position: absolute;
+  display: block;
+  background: rgba(var(--cursor-rgb), var(--cursor-line-opacity));
+  opacity: 1;
+  transition: background-color 1100ms ease, opacity 1100ms ease;
+  will-change: transform, opacity;
+}
+.cursor-crosshair__line--h {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 1px;
+  transform: translate3d(0, var(--cy), 0);
+}
+.cursor-crosshair__line--v {
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  transform: translate3d(var(--cx), 0, 0);
+}
+.cursor-crosshair__mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  border: 1px solid rgba(var(--cursor-rgb), var(--cursor-mark-opacity));
+  opacity: 1;
+  transition: width 160ms ease, height 160ms ease, border-color 1100ms ease, opacity 1100ms ease;
+  will-change: transform, width, height, opacity;
+}
+.cursor-crosshair__coord,
+.cursor-crosshair__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: rgba(var(--cursor-rgb), 0.5);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  transition: opacity 900ms ease, color 900ms ease;
+  will-change: transform;
+}
+.cursor-crosshair__label {
+  color: rgba(var(--cursor-rgb), 0.62);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.cursor-crosshair.is-active .cursor-crosshair__label { opacity: 1; }
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-crosshair {
+    display: none;
+  }
+}
+
+/* Display face for all large headings */
+.hero-name, .cap-title, .about-h, .proj-hero h1,
+.proj-nav .next-title {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+/* Work/project names are set uppercase (not the hero tagline or the name). */
+.cap-title, .t-title, .proj-hero h1, .proj-nav .next-title {
+  text-transform: uppercase;
+}
+::selection { background: var(--accent); color: var(--bg); }
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+/* ---- Top navigation -------------------------------------- */
+nav.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 6000;              /* above the project-page overlay (5000) — nav stays global */
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--nav-pad);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  background: var(--nav-bg, rgba(244, 244, 244, 0.1));
+  -webkit-backdrop-filter: blur(3px) saturate(105%);
+  backdrop-filter: blur(3px) saturate(105%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+nav.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  /* Use the per-page nav line colour (set on home via nav-light/dark and on
+     work pages via detail-page) so the line shows on every page, light or dark. */
+  background: var(--nav-line, rgba(20, 20, 20, 0.22));
+  pointer-events: none;
+}
+nav.topbar a { text-decoration: none; }
+nav.topbar .brand {
+  font-size: 13px; font-weight: 400; letter-spacing: 0.18em; line-height: 1; text-transform: uppercase; color: var(--nav-fg, #141414); opacity: 0.85;
+}
+nav.topbar .links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(72px, max-content));
+  column-gap: clamp(34px, 4.5vw, 76px);
+  align-items: center;
+}
+nav.topbar .links a {
+  font-size: 11px; font-weight: 200; letter-spacing: 0.16em; line-height: 1; text-transform: uppercase;
+  color: var(--nav-fg, #141414); opacity: 0.75; transition: opacity 0.2s ease;
+  text-align: left;
+}
+nav.topbar .links a::after {
+  content: "_";
+  display: inline-block;
+  margin-left: 1px;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+nav.topbar .links a:hover { opacity: 1; }
+nav.topbar .links a:hover::after { opacity: 1; }
+body.nav-dark { --nav-fg: #141414; --nav-line: rgba(20, 20, 20, 0.22); --nav-bg: rgba(244, 244, 244, 0.1); }
+body.nav-light { --nav-fg: #f4f4f4; --nav-line: rgba(244, 244, 244, 0.24); --nav-bg: rgba(244, 244, 244, 0.1); }
+body.nav-light nav.topbar::after { background: var(--nav-line); }
+body.nav-dark nav.topbar::after { background: var(--nav-line); }
+body.detail-page:not(.theme-light) { --nav-fg: #f4f4f4; --nav-line: rgba(244, 244, 244, 0.24); --nav-bg: rgba(244, 244, 244, 0.1); }
+body.detail-page.theme-light { --nav-fg: #141414; --nav-line: rgba(20, 20, 20, 0.22); --nav-bg: rgba(244, 244, 244, 0.1); }
+/* Nav labels are written uppercase in the HTML, so the decode intro can flash
+   real lower/upper case + punctuation without CSS forcing every glyph uppercase. */
+nav.topbar .brand,
+nav.topbar .links a { text-transform: none; }
+
+/* Light text on a dark background optically reads heavier than dark-on-light
+   (halation, worse on Windows ClearType). Dim the light-on-dark nav slightly so
+   its perceived weight matches the dark-on-light nav — same font, even look. */
+body.nav-light nav.topbar .brand,
+body.detail-page:not(.theme-light) nav.topbar .brand { opacity: 0.72; }
+body.nav-light nav.topbar .links a,
+body.detail-page:not(.theme-light) nav.topbar .links a { opacity: 0.6; }
+
+.side-back {
+  position: fixed;
+  left: 24px;
+  top: 50%;
+  z-index: 3100;
+  transform: translateY(-50%);
+  font-size: 0;              /* hide the "←" glyph; the arrow is drawn below */
+  line-height: 1;
+  text-decoration: none;
+  color: var(--fg-dim);
+  cursor: w-resize;
+  opacity: 0.4;              /* faint while the cursor isn't in the back zone */
+  transition: opacity 0.24s ease, color 0.24s ease, transform 0.24s ease;
+}
+/* Back chevron drawn from two 1px lines — same stroke weight as the scroll rail. */
+.side-back::before {
+  content: "";
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-left: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+/* Black + full opacity when the cursor is over the arrow or anywhere in the
+   left-edge back zone. */
+.side-back:hover,
+.edge-back:hover ~ .side-back {
+  opacity: 1;
+  color: var(--fg);
+}
+.side-back:hover { transform: translateY(-50%) translateX(-4px); }
+
+/* Left-edge "go back" hit zone — a transparent strip down the left gutter so you
+   don't have to hit the small arrow. It sits ABOVE the content (the .wrap is
+   full-width on narrow screens and would otherwise cover it), but below the
+   topbar/side-arrow, and is only a strip wide so the centred content stays
+   usable. */
+.edge-back {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: clamp(52px, 8vw, 140px);
+  z-index: 3000;
+  cursor: w-resize;
+}
+body.detail-page:not(.theme-light) .wrap { position: relative; z-index: 2; }
+body.detail-page .wrap {
+  max-width: none;
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+/* Right-edge scroll-progress rail (project pages) — minimal: a short hairline
+   track with a small dot riding it. */
+.scroll-rail {
+  position: fixed;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;                 /* match the dot so it centres cleanly (a 1px box
+                                 makes left:50% land on a sub-pixel and drift) */
+  height: 80px;
+  z-index: 2500;
+  pointer-events: none;
+}
+.scroll-rail::before {        /* the hairline track, centred in the rail */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform: translateX(-50%);
+  background: var(--fg-dim);
+}
+.scroll-rail__dot {
+  position: absolute;
+  left: 0;                    /* 4px dot in a 4px rail → centred on the track */
+  top: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--fg-dim);  /* grey until you scroll */
+  transition: top 0.1s ease, background 0.3s ease;
+}
+/* Once the page is scrolled, the dot goes full strength (black on light pages,
+   white on dark) — like the back arrow. */
+.scroll-rail.is-scrolled .scroll-rail__dot { background: var(--fg); }
+
+body.detail-page nav.topbar,
+body.detail-page .wrap {
+  animation: detail-content-in 720ms ease both;
+}
+body.detail-page.is-leaving nav.topbar,
+body.detail-page.is-leaving .wrap {
+  animation: detail-content-out 560ms ease both;
+}
+/* backwards (not both): fade the arrow in on load, but don't hold the end
+   opacity afterwards — otherwise the filled animation value would override the
+   :hover / in-zone opacity and the arrow could never reach full black. */
+body.detail-page .side-back { animation: detail-side-in 720ms ease backwards; }
+body.detail-page.is-leaving .side-back { animation: detail-side-out 460ms ease both; }
+@keyframes detail-content-in {
+  from { opacity: 0; transform: translateX(7vw); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes detail-content-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(7vw); }
+}
+@keyframes detail-side-in {
+  from { opacity: 0; }
+  to { opacity: 0.4; }
+}
+@keyframes detail-side-out {
+  from { opacity: 0.4; transform: translateY(-50%) translateX(0); }
+  to { opacity: 0; transform: translateY(-50%) translateX(0); }
+}
+
+body.home-leaving .topbar,
+body.home-leaving .panel .panel-inner,
+body.home-leaving .sc-index,
+body.home-leaving .sc-counter,
+body.home-leaving .sc-progress {
+  animation: home-content-fade-out 520ms ease both;
+}
+@keyframes home-content-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+[id] { scroll-margin-top: 90px; }
+
+.section-label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.32em;
+  color: var(--fg-dim); margin: 0;
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+
+.scroll-cue {
+  position: absolute;
+  bottom: 36px; left: 0;
+  font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase;
+  color: var(--fg-dim);
+  display: flex; align-items: center; gap: 10px;
+}
+.scroll-cue::after {
+  content: "↓";
+  width: auto; height: auto;
+  background: none;
+  animation: none;
+}
+@keyframes cue { 0%,100% { transform: scaleY(0.4); opacity: 0.4; } 50% { transform: scaleY(1); opacity: 1; } }
+
+/* Homepage scroll-down hint: same two-line chevron as the back arrow. It uses
+   difference blend so it stays visible on both light and dark panels. */
+.scroll-down {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  display: flex;
+  justify-content: center;
+  z-index: 1500;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.78);
+  mix-blend-mode: difference;
+  transition: opacity 0.4s ease;
+}
+.scroll-down::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* ============================================================
+   PROJECT PAGE
+   ============================================================ */
+
+.proj-hero {
+  min-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 120px 0 56px;
+}
+.proj-hero h1 {
+  font-size: clamp(27px, 5.2vw, 60px);
+  font-weight: 400; line-height: 1.18; letter-spacing: -0.01em; margin: 16px 0 0;
+}
+.proj-hero h1 .sub { display: block; font-style: italic; font-size: 0.4em; color: var(--fg-dim); margin-top: 14px; }
+.proj-hero .hook {
+  max-width: 42rem;
+  font-size: clamp(16px, 1.6vw, 20px);
+  line-height: 1.55; color: var(--fg-dim); margin: 28px 0 0;
+}
+
+.proj-meta {
+  display: flex; flex-wrap: wrap; gap: 48px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 28px 0;
+  margin-bottom: 64px;
+}
+.proj-meta .field { display: flex; flex-direction: column; gap: 6px; }
+.proj-meta .k { font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--fg-dim); }
+.proj-meta .v { font-size: 16px; }
+
+/* Media stack */
+.stack { display: flex; flex-direction: column; gap: 64px; }
+.stack figure { margin: 0; }
+.stack img, .stack video {
+  width: 100%; display: block;
+  border-radius: 4px; background: var(--bg-2);
+}
+.stack figcaption {
+  margin-top: 12px; font-size: 12px; letter-spacing: 0.04em; color: var(--fg-dim);
+}
+.stack .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+.interaction-demo { margin: 0; }
+.interaction-demo__stage {
+  position: relative;
+  width: 100%;
+  height: clamp(360px, 56vh, 620px);
+  overflow: hidden;
+  background:
+    radial-gradient(85% 90% at 50% 36%, rgba(42, 100, 255, 0.16), transparent 54%),
+    radial-gradient(90% 110% at 72% 64%, rgba(204, 85, 68, 0.14), transparent 58%),
+    #070707;
+  cursor: none;
+}
+.interaction-demo__stage.is-loading::after {
+  content: "loading";
+  position: absolute; left: 24px; bottom: 20px;
+  font-family: var(--ui-sans);
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.44);
+}
+.interaction-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+}
+.interaction-canvas--trail { opacity: 0.88; }
+.interaction-canvas--cursor { opacity: 0.95; pointer-events: none; }
+.interaction-demo__hint {
+  position: absolute; left: 24px; bottom: 20px;
+  font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.interaction-demo__hint.is-hidden { opacity: 0; }
+.interaction-demo__caption {
+  margin: 14px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.proj-text {
+  max-width: 38rem;
+  margin: 88px 0;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.7;
+  color: #c4cdd4;
+}
+.proj-text p { margin: 0 0 1.2em; }
+
+/* Prev / next */
+.proj-nav {
+  border-top: 1px solid var(--line);
+  padding: 48px 0 120px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.proj-nav .next-label { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--fg-dim); }
+.proj-nav .next-title { font-size: clamp(20px, 3vw, 32px); font-weight: 400; text-decoration: none; }
+.proj-nav .next { text-decoration: none; }
+.proj-nav .next:hover .next-title { color: var(--accent); }
+.proj-nav .back { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--fg-dim); text-decoration: none; }
+.proj-nav .back:hover { color: var(--fg); }
+
+@media (max-width: 640px) {
+  :root { --pad: 22px; }
+  .stack .pair { grid-template-columns: 1fr; }
+  .proj-meta { gap: 28px; }
+}
+
+/* ============================================================
+   SCROLL-SNAP PANELS  (intersection-driven active state)
+   ============================================================ */
+:root { --active: #ffffff; } /* "lit" highlight for the dominant panel */
+
+/* Fixed deck: every panel overlaps full-screen; JS transforms each one so the
+   panel entering (in the scroll direction) slides over and covers the others. */
+.panel {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* Invisible spacer behind the panels gives the page its scroll range. */
+#deck-spacer { position: relative; z-index: 0; }
+.deck-slot { height: 100vh; }
+
+/* Touch devices snap on the spacer slots. */
+@media (hover: none), (pointer: coarse) {
+  html { scroll-snap-type: y mandatory; }
+  .deck-slot { scroll-snap-align: start; scroll-snap-stop: always; }
+}
+
+/* Grey reveal veil: a panel stays masked until it fills the screen, then
+   lights up. --veil is 1 while entering → 0 when it fully covers. */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1500;        /* above caption and carousel cards */
+  pointer-events: none;
+  background: #9a9a9a;
+  opacity: calc(var(--veil, 0) * 0.82);
+}
+
+.cap-num {
+  display: block; margin-bottom: 16px;
+  font-size: 12px; letter-spacing: 0.24em; color: var(--fg-dim);
+  transition: color 0.5s ease;
+}
+.panel.is-active .cap-num { color: var(--active); }
+
+.reveal { display: block; overflow: hidden; padding-bottom: 0.12em; }
+.reveal > span {
+  display: block; transform: translateY(120%);
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1) 0.05s;
+}
+.panel.is-active .reveal > span { transform: translateY(0); }
+
+.cap-title {
+  font-size: clamp(30px, 5.4vw, 74px);
+  font-weight: 400; line-height: 1.2; letter-spacing: -0.01em; margin: 0;
+  color: var(--fg); transition: color 0.5s ease;
+}
+.panel.is-active .cap-title { color: var(--active); }
+.cap-title .sub { font-style: italic; font-size: 0.4em; color: var(--fg-dim); margin-left: 14px; }
+
+.cap-title--aggregate {
+  min-height: 1.18em;
+}
+.aggregate-word {
+  position: relative;
+  display: inline-block;
+  min-height: 1.18em;
+  line-height: 1.16;
+  white-space: nowrap;
+  opacity: 0;
+  letter-spacing: 0.01em;
+}
+.panel.is-active .aggregate-word { opacity: 1; }
+.aggregate-char {
+  display: inline-block;
+  min-width: 0.58ch;
+  transform: translate(var(--sx, 0), var(--sy, 0));
+  opacity: 0.18;
+}
+.aggregate-char--space { min-width: 0.55ch; }
+.panel.is-active .aggregate-char {
+  animation: aggregate-char-settle 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes aggregate-char-settle {
+  0% {
+    opacity: 0.22;
+    transform: translate(var(--sx, 0), var(--sy, 0));
+  }
+  42% {
+    opacity: 1;
+    transform: translate(calc(var(--sx, 0) * -0.22), calc(var(--sy, 0) * -0.18));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+/* Fixed UI ------------------------------------------------- */
+.sc-counter {
+  position: fixed; right: var(--pad); bottom: 12vh; z-index: 2000;
+  font-family: var(--pixel); font-size: 18px; letter-spacing: 0.12em; color: var(--fg-dim);
+}
+.sc-counter .cur { color: var(--active); }
+
+.sc-index {
+  position: fixed; left: var(--pad); top: 50%; transform: translateY(-50%);
+  z-index: 2000; display: flex; flex-direction: column; gap: 14px;
+  list-style: none; margin: 0; padding: 0;
+}
+.sc-index button {
+  background: none; border: none; cursor: pointer; padding: 3px 0; text-align: left;
+  font-family: var(--pixel); font-size: 16px; letter-spacing: 0.12em;
+  color: var(--fg-dim); transition: color 0.3s ease;
+}
+.sc-index li.is-active button { color: var(--active); }
+.sc-index li.is-active button::after {
+  content: " <";
+}
+.sc-index button:hover { color: var(--fg); }
+
+.sc-progress {
+  position: fixed; bottom: 0; left: 0; height: 2px;
+  background: var(--active); z-index: 2000;
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---- Intro panels: hero + work list ---------------------- */
+.panel-inner {
+  position: relative; z-index: 3; height: 100%;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 0 var(--pad);
+}
+.panel.about {
+  background:
+    radial-gradient(120% 100% at 50% 0%, #1c1c1c 0%, #101010 55%, #0a0a0a 100%);
+}
+.panel.hero {
+  background: #f4f4f4;
+  color: #141414;
+}
+.panel.worklist {
+  background: #f4f4f4;
+  color: #141414;
+}
+
+.hero-name {
+  font-size: clamp(30px, 6.2vw, 78px);
+  font-weight: 400; line-height: 1.16; letter-spacing: -0.01em;
+  margin: 16px 0 0; color: #141414;
+}
+.hero-lede {
+  max-width: 38rem; margin: 26px 0 0;
+  font-size: clamp(15px, 1.6vw, 18px); font-weight: 400; line-height: 1.55; color: rgba(20, 20, 20, 0.6);
+}
+.panel.hero .section-label { color: rgba(20, 20, 20, 0.48); }
+.panel.hero .scroll-cue { color: rgba(20, 20, 20, 0.48); }
+.panel.hero .scroll-cue::after { color: rgba(20, 20, 20, 0.48); }
+.panel .scroll-cue {
+  position: absolute; left: var(--pad); bottom: 8vh;
+  font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--fg-dim);
+  display: flex; align-items: center; gap: 12px;
+}
+.panel .scroll-cue::after {
+  content: "↓";
+  width: auto; height: auto;
+  background: none;
+  animation: none;
+  transform: none;
+}
+
+.worklist .panel-inner { justify-content: center; }
+.worklist .section-label { margin-bottom: 4vh; color: rgba(20, 20, 20, 0.48); }
+
+/* Selected Work: tiled grid (no scrolling) — click a tile to glide to its panel */
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(20px, 2.4vw, 40px);
+  width: 100%; max-width: 980px; margin: 0 auto;
+}
+.work-tile {
+  display: block; text-align: left;
+  background: none; border: 0; padding: 0; margin: 0;
+  color: #141414; cursor: pointer; font: inherit;
+}
+.tile-thumb {
+  width: 100%; aspect-ratio: 4 / 5;
+  overflow: hidden; background: #e7e7e7;
+  /* No border-radius — hard edges, contemporary-art feel */
+}
+.tile-thumb img, .tile-thumb video {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.work-tile:hover .tile-thumb img,
+.work-tile:hover .tile-thumb video { transform: scale(1.04); }
+.tile-cap { display: flex; align-items: baseline; gap: 12px; margin-top: 16px; }
+.tile-cap .t-num { font-size: 15px; color: rgba(20, 20, 20, 0.5); }
+.tile-cap .t-title { flex: 1; font-size: clamp(15px, 1.4vw, 20px); font-weight: 400; letter-spacing: -0.01em; }
+.tile-cap .t-tag {
+  font-family: var(--ui-sans); font-size: 10px; letter-spacing: 0.2em;
+  text-transform: uppercase; color: rgba(20, 20, 20, 0.5);
+}
+
+/* About / contact panels */
+.about-h {
+  font-size: clamp(27px, 4.4vw, 52px); font-weight: 400; line-height: 1.16; letter-spacing: -0.01em; margin: 14px 0 0;
+}
+.about-body {
+  max-width: 42rem; margin: 26px 0 0;
+  font-size: clamp(16px, 1.5vw, 19px); line-height: 1.6; color: #cfcfcf;
+}
+.about .panel-inner {
+  transform-origin: left center;
+  transition: opacity 0.12s linear;
+}
+.panel.contact {
+  background: transparent;
+  pointer-events: none;
+}
+.panel.contact::after {
+  opacity: 0;
+}
+.contact-inner {
+  display: block;
+  position: relative;
+}
+.contact-block {
+  position: absolute;
+  left: var(--pad);
+  top: 64vh;
+  width: min(55vw, 760px);
+  pointer-events: auto;
+}
+.contact-h {
+  font-family: var(--display);
+  font-size: clamp(34px, 6vw, 76px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 16px 0 0;
+  color: var(--fg);
+}
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 34px;
+  margin: 42px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.contact-links a,
+.contact-links span {
+  color: var(--accent); text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); padding-bottom: 2px;
+}
+.contact-links span { opacity: 0.38; border-bottom-color: transparent; }
+.contact-links a:hover { color: var(--fg); }
+
+/* Project-only UI: hidden on hero / list, shown on a project panel */
+.sc-index, .sc-counter, .sc-progress {
+  opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+}
+body.show-ui .sc-counter,
+body.show-ui .sc-progress { opacity: 1; }
+body.show-ui .sc-index { opacity: 1; pointer-events: auto; }
+
+/* ---- Project panels as solid colour blocks (alternating) ------ */
+.panel-inner.center {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.panel.scheme-light { background: #f4f4f4; }
+.panel.scheme-dark  { background: #0a0a0a; }
+
+.panel.project .cap-num { display: block; margin-bottom: 18px; }
+.panel.project .cap-title { font-size: clamp(26px, 4.7vw, 64px); }
+.cap-title-link {
+  display: inline-block;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cap-title-link .cap-title {
+  transition: color 0.28s ease, opacity 0.28s ease;
+}
+.cap-title-link:hover .cap-title {
+  opacity: 1;
+}
+
+/* ---- Same-page project view -------------------------------- */
+body.project-page-open {
+  overflow: hidden;
+}
+body.project-page-open .sc-index,
+body.project-page-open .sc-counter,
+body.project-page-open .sc-progress {
+  opacity: 0;
+  pointer-events: none;
+}
+.project-page-view {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  pointer-events: none;
+  overflow: hidden;          /* clip the surface while it's parked off-screen right */
+}
+.project-page-view.is-open,
+.project-page-view.is-closing {
+  pointer-events: auto;
+}
+.project-page-surface {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #0a0a0a;
+  color: #f0f0f0;
+  transform: translateX(100%);
+  box-shadow: none;
+  transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.project-page-view.theme-light .project-page-surface {
+  --bg: #f4f4f4;
+  --bg-2: #e8e8e8;
+  --fg: #141414;
+  --fg-dim: rgba(20, 20, 20, 0.52);
+  --line: rgba(20, 20, 20, 0.16);
+  --accent: #141414;
+  background: #f4f4f4;
+  color: #141414;
+}
+.project-page-view.theme-light .proj-text { color: #333; }
+.project-page-view.is-open .project-page-surface {
+  transform: translateX(0);
+  box-shadow: -24px 0 70px rgba(0, 0, 0, 0.35);
+}
+.project-page-view.is-closing .project-page-surface {
+  transform: translateX(100%);
+  box-shadow: -24px 0 70px rgba(0, 0, 0, 0.35);
+  transition: transform 520ms cubic-bezier(0.5, 0, 0.75, 0);
+}
+.project-page-content {
+  min-height: 100%;
+  opacity: 0;
+  transition: opacity 480ms ease 200ms;
+}
+.project-page-view.is-open .project-page-content {
+  opacity: 1;
+}
+.project-page-view.is-closing .project-page-content {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.project-page-view .side-back {
+  z-index: 3;
+  border: 0;
+  background: transparent;
+}
+.project-page-view .bp-bg-video,
+.project-page-view .sg-bg-video,
+.project-page-view .ink-bg,
+.project-page-view .rgb-cursor-glow {
+  position: fixed;
+}
+.project-page-view .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.panel.scheme-light .cap-title,
+.panel.scheme-light.is-active .cap-title { color: #141414; }
+.panel.scheme-dark .cap-title,
+.panel.scheme-dark.is-active .cap-title { color: #f0f0f0; }
+.panel.scheme-light .cap-num,
+.panel.scheme-light.is-active .cap-num { color: rgba(20, 20, 20, 0.5); }
+.panel.scheme-dark .cap-num,
+.panel.scheme-dark.is-active .cap-num { color: var(--fg-dim); }
+
+.blank-label {
+  font-family: var(--pixel); font-weight: 700;
+  font-size: 18px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.4;
+}
+.panel.scheme-light .blank-label { color: #141414; }
+.panel.scheme-dark .blank-label { color: var(--fg); }
+
+/* Fixed UI auto-adapts to the panel colour behind it */
+.sc-counter, .sc-index, .sc-progress { mix-blend-mode: difference; }
+.sc-counter, .sc-counter .cur { color: #fff; }
+.sc-index button { color: #fff; opacity: 0.5; }
+.sc-index li.is-active button { color: #fff; opacity: 1; }
+.sc-progress { background: #fff; }
+
+@media (max-width: 760px) {
+  .sc-index { display: none; }
+  .sc-counter { bottom: 7vh; }
+  .work-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .tile-cap .t-title { font-size: 14px; }
+  .contact-block {
+    left: var(--pad);
+    top: 62vh;
+    width: calc(100vw - var(--pad) * 2);
+  }
+  .contact-links { flex-direction: column; gap: 14px; }
+}
+
+/* ============================================================
+   INK-TRACES BACKGROUND
+   ============================================================ */
+.bp-bg-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 0.18;
+  filter: contrast(1.05);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.panel.project[data-index="0"] .bp-bg-video {
+  opacity: 0.32;
+  transform: translateX(7%) scale(1.28);
+  filter: contrast(1.12) brightness(0.86) saturate(0.95);
+}
+.bp-bg-video--fixed {
+  position: fixed;
+  /* Cover the whole viewport, including the reserved scrollbar gutter (100% of a
+     fixed box excludes it, leaving a 15px strip). 100dvh keeps it filled on
+     mobile when the address bar shows/hides. */
+  width: 100vw;
+  height: 100dvh;
+  opacity: 0.28;
+  /* Keep a fixed background painting across the WHOLE scroll: any compositing
+     trigger (mix-blend-mode, filter, transform, will-change…) makes Chromium
+     clip/freeze a fixed box to its first-screen region on scroll — that was the
+     visible divider line. Strip them all here; only plain opacity remains. */
+  mix-blend-mode: normal;
+  filter: none;
+  transform: none;
+}
+.sg-bg-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 0.48;
+  transform: translateX(9%) scale(1.36);
+  filter: contrast(1.08) brightness(0.72) saturate(0.86);
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+.sg-bg-video--fixed {
+  position: fixed;
+  opacity: 0.13;
+  /* Strip every compositing trigger (transform/filter/mix-blend) from the fixed
+     box — each one makes Chromium clip it to the first screen on scroll (the
+     divider line). Only plain opacity remains. */
+  transform: none;
+  filter: none;
+  mix-blend-mode: normal;
+}
+.rgb-cursor-glow {
+  position: absolute; inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: normal;
+}
+.rgb-cursor-glow--fixed { position: fixed; }
+body.has-sg-bg .rgb-cursor-glow--fixed { z-index: 0; }
+.rgb-cursor-glow--work { mix-blend-mode: multiply; opacity: 0.46; }
+.rgb-trail-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  filter: blur(10px) saturate(0.92);
+  opacity: 0.86;
+}
+.ink-bg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block; z-index: 1;
+  background: transparent;
+  pointer-events: none;        /* ink reads window mouse; never blocks clicks */
+}
+/* On the project page the ink reacts to the mouse across the whole scroll, so it
+   must sit ABOVE the content (.wrap is z-index:1 in the light/sg themes) — at
+   z-index:1 it was painted under the content and only showed in the open hero.
+   pointer-events stays none (inherited), so it never blocks clicks. */
+.ink-bg--fixed { position: fixed; z-index: 2; }
+
+/* ============================================================
+   LIGHT THEME  (white bg / black text — used on the
+   Becoming Palimpsest project page behind the ink)
+   ============================================================ */
+body.theme-light {
+  --bg: #f4f4f4;
+  --bg-2: #e8e8e8;
+  --fg: #141414;
+  --fg-dim: #5a5a5a;
+  --line: rgba(0, 0, 0, 0.14);
+  --accent: #141414;
+  background: #f4f4f4;
+  color: var(--fg);
+}
+/* Keep page content above the fixed ink canvas */
+body.theme-light .wrap { position: relative; z-index: 1; }
+/* Topbar: drop the difference blend, sit dark on the light page */
+/* Nav uses mix-blend-mode:difference on every page (incl. light pages) so the
+   stroke weight renders identically everywhere — difference blends the
+   anti-aliased edges, which made the previous normal-blend (solid #141414) nav
+   look heavier than the homepage's. White + difference auto-inverts on any bg. */
+/* The one hard-coded dark-theme body colour */
+body.theme-light .proj-text { color: #333; }
+body.theme-light ::selection { background: #141414; color: #f4f4f4; }
+
+body.has-sg-bg { background: var(--bg); }
+body.has-sg-bg .wrap { position: relative; z-index: 1; }
+
+/* ── Becoming Palimpsest: viewport-pinned interactive background ────────────
+   The background is fixed to the VIEWPORT (not stretched over the whole
+   document), so the low-res 780×870 video only scales to one screen instead of
+   the full page height — far sharper — while still covering the screen and
+   staying put as you scroll. */
+body.bp-fullbg { position: relative; min-height: 100vh; display: flow-root; }
+body.bp-fullbg .bp-bg-layer {
+  position: fixed;
+  inset: 0;                 /* pinned to the viewport */
+  pointer-events: none;
+  overflow: hidden;
+}
+body.bp-fullbg .bp-bg-layer--video { z-index: 0; }
+body.bp-fullbg .bp-bg-layer--ink   { z-index: 1; }
+body.bp-fullbg .bp-page { position: relative; z-index: 2; }
+body.bp-fullbg .bp-bg-layer video,
+body.bp-fullbg .bp-bg-layer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;             /* 100% of the layer, which has a definite size */
+  display: block;
+}
+body.bp-fullbg .bp-bg-layer--video video {
+  object-fit: cover;
+  opacity: 0.18;
+  filter: none;
+  transform: scale(1.04);
+}
+
+body.bp-fullbg .bp-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-left: 48px;
+  padding-right: 48px;
+  box-sizing: border-box;
+}
+.bp-vimeo-hero,
+.work-media-hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, min(calc(100vw - 360px), calc((100vh - 135px) * 16 / 9))) minmax(220px, 240px);
+  align-items: start;
+  align-content: start;
+  gap: 18px;
+  padding-top: clamp(84px, 12.2vh, 96px);
+  padding-bottom: 40px;
+  box-sizing: border-box;
+}
+.bp-vimeo-frame,
+.work-media-frame {
+  position: relative;
+  width: 100%;
+  max-width: min(calc(100vw - 360px), calc((100vh - 135px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: rgba(20, 20, 20, 0.08);
+}
+.work-media-frame {
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+}
+body.detail-page:not(.theme-light) .work-media-frame {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.work-media-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.work-info {
+  align-self: end;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-family: var(--ui-sans);
+}
+.work-info .wi-row { display: flex; flex-direction: column; gap: 2px; }
+.work-info .wi-k {
+  font-size: 13px; letter-spacing: 0; text-transform: uppercase;
+  color: var(--fg-dim);
+}
+.work-info .wi-v { font-size: 14px; line-height: 1.22; }
+.work-info .wi-title .wi-k {
+  font-weight: 700;
+  color: var(--fg);
+  text-transform: none;
+}
+.work-info .wi-title .wi-v {
+  margin-top: 4px;
+}
+@media (max-width: 900px) {
+  body.detail-page .wrap {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .bp-vimeo-hero,
+  .work-media-hero {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 24px;
+  }
+  .bp-vimeo-frame,
+  .work-media-frame {
+    max-width: 100%;
+  }
+  .work-info {
+    max-width: 28rem;
+    align-self: start;
+  }
+}
+.bp-vimeo-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.bp-sound-toggle {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 50%;
+  background: rgba(12, 12, 12, 0.34);
+  color: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+.bp-sound-toggle:hover {
+  background: rgba(12, 12, 12, 0.56);
+  border-color: rgba(255, 255, 255, 0.72);
+  transform: scale(1.04);
+}
+.bp-sound-toggle .icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bp-sound-toggle .icon-sound { display: none; }
+.bp-sound-toggle:not(.is-muted) .icon-muted { display: none; }
+.bp-sound-toggle:not(.is-muted) .icon-sound { display: block; }
+body.bp-fullbg .bp-title-block {
+  min-height: 72vh;
+  padding-top: 18vh;
+  padding-bottom: 16vh;
+}
+body.bp-fullbg .bp-page .proj-text {
+  max-width: 42rem;
+}
+
+/* Placeholder blocks so the page scrolls (throwaway). */
+body.bp-fullbg .ph-block {
+  min-height: 78vh;
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  body.bp-fullbg .bp-page {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .bp-vimeo-frame,
+  .work-media-frame {
+    width: calc(100vw - 18px);
+  }
+}
+
+/* ============================================================
+   WORK GRID  (Selected Work area on the homepage — six works in a row)
+   ============================================================ */
+.work-grid-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.work-grid {
+  display: flex;
+  flex-wrap: nowrap;            /* always one row */
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(14px, 2.2vw, 40px);
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+}
+.wg-item {
+  flex: 1 1 0;                  /* equal columns that shrink to keep one row */
+  min-width: 0;
+  max-width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: #141414;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 540ms ease,
+    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(120ms + var(--i, 0) * 120ms);
+}
+.worklist.is-active .wg-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+.wg-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  display: block;
+  background: #e7e7e7;
+  border: 1px solid rgba(20, 20, 20, 0.12);
+}
+.wg-thumb img, .wg-thumb video {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.wg-thumb[data-empty] {
+  background: repeating-linear-gradient(45deg, #ededed 0 9px, #e2e2e2 9px 18px);
+}
+.wg-name {
+  font-size: 13px; line-height: 1.3; text-align: center; color: #141414;
+  letter-spacing: 0.01em;
+}
+.wg-item:hover .wg-name { text-decoration: underline; }

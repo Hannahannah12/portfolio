@@ -1,0 +1,297 @@
+import { useEffect, useRef } from "react"
+import { addPropertyControls, ControlType } from "framer"
+
+/**
+ * @framerSupportedLayoutWidth any
+ * @framerSupportedLayoutHeight any
+ */
+export default function CylinderCursor(props) {
+    const { rotationSpeed } = props
+    const mountRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        const mount = mountRef.current
+        if (!mount) return
+
+        // Trail canvas — accumulates stamps, never cleared
+        const trailCanvas = document.createElement("canvas")
+        trailCanvas.style.cssText =
+            "position:absolute;inset:0;width:100%;height:100%;"
+        mount.appendChild(trailCanvas)
+        const trailCtx = trailCanvas.getContext("2d")!
+
+        // Offscreen WebGL canvas — renders cylinder only, small fixed size
+        const glCanvas = document.createElement("canvas")
+        const STAMP_SIZE = 300 // offscreen render resolution
+        glCanvas.width = STAMP_SIZE
+        glCanvas.height = STAMP_SIZE
+
+        // Cursor indicator canvas — shows cylinder at mouse position (cleared each frame)
+        const cursorCanvas = document.createElement("canvas")
+        cursorCanvas.style.cssText =
+            "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"
+        mount.appendChild(cursorCanvas)
+        const cursorCtx = cursorCanvas.getContext("2d")!
+
+        let THREE: any
+        let renderer: any, scene: any, camera: any
+        let cylinder: any
+        let animId: number
+        let cursorScale = 1.0
+        let targetScale = 1.0
+        let mouseX = -9999
+        let mouseY = -9999
+        let screenX = -9999
+        let screenY = -9999
+        let prevScreenX = -9999
+        let prevScreenY = -9999
+
+        const setSize = () => {
+            const w = mount.offsetWidth
+            const h = mount.offsetHeight
+            trailCanvas.width = w
+            trailCanvas.height = h
+            cursorCanvas.width = w
+            cursorCanvas.height = h
+        }
+        setSize()
+
+        const init = () => {
+            const script = document.createElement("script")
+            script.src =
+                "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+            script.onload = () => {
+                THREE = (window as any).THREE
+                setup()
+            }
+            document.head.appendChild(script)
+        }
+
+        const setup = () => {
+            // Offscreen WebGL renderer — transparent bg, preserveDrawingBuffer to read pixels
+            renderer = new THREE.WebGLRenderer({
+                canvas: glCanvas,
+                antialias: true,
+                alpha: true,
+                preserveDrawingBuffer: true,
+            })
+            renderer.setSize(STAMP_SIZE, STAMP_SIZE)
+            renderer.setClearColor(0x000000, 0)
+
+            scene = new THREE.Scene()
+
+            // Perspective camera tilted to see cylinder top
+            camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100)
+            camera.position.set(0, 1.5, 5)
+            camera.lookAt(0, 0, 0)
+
+            // Single cylinder
+            const geo = new THREE.CylinderGeometry(0.5, 0.5, 1.4, 38, 30, false)
+
+            // Muted: dusty blue → muted terracotta → warm ochre
+            const colorTop = new THREE.Color(0x5588cc) // 更蓝
+            const colorMid = new THREE.Color(0xcc5544) // 更红
+            const colorBot = new THREE.Color(0xeecc44) // 更黄
+            const colors: number[] = []
+            const posArr = geo.attributes.position.array
+            for (let v = 0; v < posArr.length / 3; v++) {
+                const x = posArr[v * 3 + 0]
+                const y = posArr[v * 3 + 1]
+                // Diagonal gradient: combine y and x (rotational angle)
+                // so color shifts as cylinder rotates
+                const angle = Math.atan2(
+                    x,
+                    Math.sqrt(posArr[v * 3 + 2] ** 2 + x ** 2)
+                )
+                const norm = Math.max(
+                    0,
+                    Math.min(
+                        1,
+                        ((y / 0.7 + 1) / 2) * 0.6 +
+                            (Math.sin(angle) * 0.5 + 0.5) * 0.4
+                    )
+                )
+                const col = new THREE.Color()
+                if (norm > 0.5) {
+                    col.lerpColors(colorMid, colorTop, (norm - 0.5) * 2)
+                } else {
+                    col.lerpColors(colorBot, colorMid, norm * 2)
+                }
+                colors.push(col.r, col.g, col.b)
+            }
+            geo.setAttribute(
+                "color",
+                new THREE.Float32BufferAttribute(colors, 3)
+            )
+
+            const mat = new THREE.MeshPhongMaterial({
+                vertexColors: true,
+                side: THREE.DoubleSide,
+                shininess: 60,
+                specular: new THREE.Color(0x443322),
+            })
+            cylinder = new THREE.Mesh(geo, mat)
+            scene.add(cylinder)
+
+            // Lighting for shadow/shading effect
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.35)
+            scene.add(ambientLight)
+
+            // Main directional light — top left
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.0)
+            dirLight.position.set(-2, 4, 3)
+            scene.add(dirLight)
+
+            // Rim light — back right, warm tone
+            const rimLight = new THREE.DirectionalLight(0xc8a060, 0.4)
+            rimLight.position.set(3, -1, -2)
+            scene.add(rimLight)
+
+            // Mouse tracking
+            const onMouseMove = (e: MouseEvent) => {
+                const rect = mount.getBoundingClientRect()
+                screenX = e.clientX - rect.left
+                screenY = e.clientY - rect.top
+            }
+
+            window.addEventListener("mousemove", onMouseMove)
+
+            // Scroll to resize stamp
+            const onWheel = (e: WheelEvent) => {
+                const rect = mount.getBoundingClientRect()
+                const inBounds =
+                    e.clientX >= rect.left &&
+                    e.clientX <= rect.right &&
+                    e.clientY >= rect.top &&
+                    e.clientY <= rect.bottom
+                if (!inBounds) return
+                e.preventDefault()
+                targetScale -= e.deltaY * 0.002
+                targetScale = Math.max(0.3, Math.min(5.0, targetScale))
+            }
+            window.addEventListener("wheel", onWheel, { passive: false })
+
+            // Click to clear trail
+            const onClick = () => {
+                trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height)
+                prevScreenX = -9999
+                prevScreenY = -9999
+            }
+            window.addEventListener("click", onClick)
+
+            // Resize
+            const onResize = () => {
+                setSize()
+            }
+            window.addEventListener("resize", onResize)
+
+            const animate = () => {
+                animId = requestAnimationFrame(animate)
+
+                // Smooth scale
+                cursorScale += (targetScale - cursorScale) * 0.1
+
+                // Only Y axis rotation
+                cylinder.rotation.y += rotationSpeed
+                cylinder.rotation.x = 0
+                cylinder.rotation.z = 0
+
+                // Render cylinder to offscreen canvas
+                renderer.clear()
+                renderer.render(scene, camera)
+
+                // Stamp current frame onto trail canvas at mouse position
+                const stampSize = STAMP_SIZE * cursorScale
+                const halfStamp = stampSize / 2
+
+                if (screenX > 0 && screenY > 0) {
+                    // Interpolate between prev and current position for smooth trail
+                    if (prevScreenX > 0) {
+                        const dx = screenX - prevScreenX
+                        const dy = screenY - prevScreenY
+                        const dist = Math.sqrt(dx * dx + dy * dy)
+                        const steps = Math.max(
+                            1,
+                            Math.floor(dist / (stampSize * 0.3))
+                        )
+                        for (let i = 0; i <= steps; i++) {
+                            const t = i / steps
+                            const sx = prevScreenX + dx * t
+                            const sy = prevScreenY + dy * t
+                            trailCtx.drawImage(
+                                glCanvas,
+                                sx - halfStamp,
+                                sy - halfStamp,
+                                stampSize,
+                                stampSize
+                            )
+                        }
+                    }
+                    prevScreenX = screenX
+                    prevScreenY = screenY
+                }
+
+                // Draw cursor indicator — cleared each frame
+                cursorCtx.clearRect(
+                    0,
+                    0,
+                    cursorCanvas.width,
+                    cursorCanvas.height
+                )
+                if (screenX > 0 && screenY > 0) {
+                    cursorCtx.drawImage(
+                        glCanvas,
+                        screenX - halfStamp,
+                        screenY - halfStamp,
+                        stampSize,
+                        stampSize
+                    )
+                }
+            }
+            animate()
+            ;(mount as any)._cleanup = () => {
+                cancelAnimationFrame(animId)
+                window.removeEventListener("mousemove", onMouseMove)
+                window.removeEventListener("wheel", onWheel)
+                window.removeEventListener("resize", onResize)
+                window.removeEventListener("click", onClick)
+                renderer?.dispose()
+                if (trailCanvas.parentNode === mount)
+                    mount.removeChild(trailCanvas)
+                if (cursorCanvas.parentNode === mount)
+                    mount.removeChild(cursorCanvas)
+            }
+        }
+
+        init()
+        return () => {
+            if ((mount as any)._cleanup) (mount as any)._cleanup()
+        }
+    }, [rotationSpeed])
+
+    return (
+        <div
+            ref={mountRef}
+            style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                cursor: "none",
+                background: "#000",
+            }}
+        />
+    )
+}
+
+addPropertyControls(CylinderCursor, {
+    rotationSpeed: {
+        title: "Rotation speed",
+        type: ControlType.Number,
+        defaultValue: 0.04,
+        min: 0.005,
+        max: 0.15,
+        step: 0.005,
+        description: "圆柱绕Y轴自转速度",
+    },
+})

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superposed Growth — Xiaohan Sun</title>
+  <meta name="description" content="A generative study of architectural form, 2D to 3D." />
+  <style>
+    html, body { margin: 0; background: #0a0a0a; color: #f0f0f0; }
+  </style>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@400;500;700&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=89" />
+  <link rel="prefetch" href="../index.html" as="document" />
+</head>
+
+<body class="has-sg-bg detail-page">
+  <nav class="topbar mono">
+    <a class="brand" href="../index.html">XIAOHAN SUN</a>
+    <div class="links">
+      <a href="../index.html?panel=work">WORK</a>
+      <a href="../index.html?panel=about">ABOUT</a>
+      <a href="../index.html?panel=contact">CONTACT</a>
+    </div>
+  </nav>
+  <a class="edge-back page-return" href="../index.html?work=superposed-growth" tabindex="-1" aria-hidden="true"></a>
+  <a class="side-back mono page-return" href="../index.html?work=superposed-growth" aria-label="Back to Superposed Growth">←</a>
+
+  <div class="scroll-rail" aria-hidden="true"><span class="scroll-rail__dot"></span></div>
+
+  <div class="wrap">
+
+    <section class="work-media-hero" id="top" aria-label="Superposed Growth video">
+      <div class="work-media-frame">
+        <iframe
+          id="superposedVimeoPlayer"
+          src="https://player.vimeo.com/video/1196815374?autoplay=1&amp;muted=1&amp;loop=1&amp;controls=0&amp;title=0&amp;byline=0&amp;portrait=0&amp;badge=0&amp;autopause=0&amp;player_id=superposedVimeoPlayer"
+          title="Superposed Growth"
+          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+        <button class="bp-sound-toggle is-muted" type="button" aria-label="Turn video sound on" aria-pressed="false" data-vimeo-toggle="superposedVimeoPlayer">
+          <svg class="icon icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 10v4h4l5 4V6L8 10H4Z"></path>
+            <path d="m17 9 4 4m0-4-4 4"></path>
+          </svg>
+          <svg class="icon icon-sound" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 10v4h4l5 4V6L8 10H4Z"></path>
+            <path d="M17 9.5a4 4 0 0 1 0 5"></path>
+            <path d="M19.5 7a7.5 7.5 0 0 1 0 10"></path>
+          </svg>
+        </button>
+      </div>
+      <aside class="work-info">
+        <div class="wi-row wi-title"><span class="wi-k">Superposed Growth</span><span class="wi-v">2026</span></div>
+        <div class="wi-row"><span class="wi-k mono">Type</span><span class="wi-v">Audiovisual</span></div>
+        <div class="wi-row"><span class="wi-k mono">Tools</span><span class="wi-v">TouchDesigner, Mediapipe</span></div>
+        <div class="wi-row"><span class="wi-k mono">Exhibition</span><span class="wi-v">Digital Responses to Peter Cook's Drawing, Art of Architecture, HENI Gallery, London, 2026</span></div>
+      </aside>
+    </section>
+
+    <header class="proj-hero">
+      <p class="section-label dot">02 — Generative</p>
+      <h1>Superposed Growth</h1>
+      <p class="hook">
+        A meditation on architectural drawing — spatial transformation from
+        triangle, square and cylinder, growing from 2D to 3D through a feedback
+        loop.
+      </p>
+    </header>
+
+    <div class="stack">
+      <section class="interaction-demo" aria-label="Interactive cylinder cursor study">
+        <div class="interaction-demo__stage" id="cylinderInteraction"></div>
+        <p class="interaction-demo__caption mono">Interactive study — move cursor, scroll to resize, click to clear</p>
+      </section>
+
+      <figure>
+        <img src="../public/media/superposed-growth/exhibition_1.png" alt="Superposed Growth exhibition view" loading="lazy" />
+      </figure>
+
+      <p class="proj-text">
+        Primitive forms — triangle, square, cylinder — are fed back through their
+        own output, each pass lifting the drawing further off the page. The
+        feedback loop becomes the space itself: 2D marks accumulating into a
+        volume that could only emerge through iteration.
+      </p>
+
+      <div class="pair">
+        <figure><img src="../public/media/superposed-growth/Frame%201.png" alt="Superposed Growth frame" loading="lazy" /></figure>
+        <figure><img src="../public/media/superposed-growth/Frame%202.png" alt="Superposed Growth frame" loading="lazy" /></figure>
+      </div>
+
+      <figure>
+        <video src="../public/media/superposed-growth/visual1-1.mp4" controls playsinline preload="metadata"></video>
+      </figure>
+      <div class="pair">
+        <figure><video src="../public/media/superposed-growth/visual1-2.mp4" controls playsinline preload="metadata"></video></figure>
+        <figure><video src="../public/media/superposed-growth/visual1-3.mp4" controls playsinline preload="metadata"></video></figure>
+      </div>
+
+      <figure>
+        <img src="../public/media/superposed-growth/exhibition_2.png" alt="Superposed Growth exhibition view" loading="lazy" />
+      </figure>
+    </div>
+
+    <nav class="proj-nav">
+      <a class="back mono page-return" href="../index.html?work=superposed-growth">← Back to title</a>
+      <a class="next" href="the-snow-archive.html">
+        <span class="next-label mono">Next →</span><br />
+        <span class="next-title">The Snow Archive</span>
+      </a>
+    </nav>
+
+  </div>
+  <script src="../nav-intro.js"></script>
+  <script src="../page-transition.js"></script>
+  <script src="../scroll-rail.js"></script>
+  <script src="../cylinder-interaction.js"></script>
+  <script src="https://player.vimeo.com/api/player.js"></script>
+  <script>
+    window.initCylinderInteraction(document.getElementById("cylinderInteraction"), { rotationSpeed: 0.04 });
+
+    (function () {
+      const button = document.querySelector("[data-vimeo-toggle='superposedVimeoPlayer']");
+      const iframe = document.getElementById("superposedVimeoPlayer");
+      if (!iframe || !button || !window.Vimeo) return;
+      const player = new Vimeo.Player(iframe);
+      let muted = true;
+
+      const render = () => {
+        button.classList.toggle("is-muted", muted);
+        button.setAttribute("aria-pressed", String(!muted));
+        button.setAttribute("aria-label", muted ? "Turn video sound on" : "Mute video");
+      };
+
+      player.setMuted(true).catch(() => {});
+      player.setVolume(0).catch(() => {});
+      player.play().catch(() => {});
+      render();
+
+      button.addEventListener("click", async () => {
+        muted = !muted;
+        try {
+          await player.setMuted(muted);
+          await player.setVolume(muted ? 0 : 1);
+          if (!muted) await player.play();
+        } catch (_) {}
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>

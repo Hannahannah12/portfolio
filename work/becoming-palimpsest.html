@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Becoming Palimpsest — Xiaohan Sun</title>
+  <meta name="description" content="An installation on memory, presence, and the fold." />
+  <style>
+    html, body { margin: 0; background: #f4f4f4; color: #141414; }
+  </style>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@400;500;700&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=89" />
+  <link rel="prefetch" href="../index.html" as="document" />
+</head>
+
+<body class="theme-light detail-page bp-fullbg">
+  <!-- Full-document background: the video sits under the content, the ink layer
+       over it. Both layers are absolutely positioned to span the whole page, so
+       they cover however tall the content grows (see styles.css `.bp-fullbg`). -->
+  <div class="bp-bg-layer bp-bg-layer--video">
+    <video src="../public/media/becoming-palimpsest/background.mp4" autoplay muted loop playsinline preload="metadata"></video>
+  </div>
+  <div class="bp-bg-layer bp-bg-layer--ink">
+    <canvas data-ink></canvas>
+  </div>
+
+  <nav class="topbar mono">
+    <a class="brand" href="../index.html">XIAOHAN SUN</a>
+    <div class="links">
+      <a href="../index.html?panel=work">WORK</a>
+      <a href="../index.html?panel=about">ABOUT</a>
+      <a href="../index.html?panel=contact">CONTACT</a>
+    </div>
+  </nav>
+  <a class="edge-back page-return" href="../index.html?work=becoming-palimpsest" tabindex="-1" aria-hidden="true"></a>
+  <a class="side-back mono page-return" href="../index.html?work=becoming-palimpsest" aria-label="Back to Becoming Palimpsest">←</a>
+
+  <!-- Right-edge scroll indicator: a vertical rail with a dot that tracks how
+       far down the page you are. -->
+  <div class="scroll-rail" aria-hidden="true"><span class="scroll-rail__dot"></span></div>
+
+  <div class="wrap bp-page">
+    <!-- Placeholder content so the page scrolls — replace with the real work. -->
+    <section class="bp-vimeo-hero" id="top" aria-label="Becoming Palimpsest video">
+      <div class="bp-vimeo-frame">
+        <iframe
+          id="bpVimeoPlayer"
+          src="https://player.vimeo.com/video/1112432794?autoplay=1&amp;muted=1&amp;loop=1&amp;controls=0&amp;title=0&amp;byline=0&amp;portrait=0&amp;badge=0&amp;autopause=0&amp;player_id=bpVimeoPlayer"
+          title="Becoming Palimpsest"
+          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+        <button class="bp-sound-toggle is-muted" type="button" aria-label="Turn video sound on" aria-pressed="false">
+          <svg class="icon icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 10v4h4l5 4V6L8 10H4Z"></path>
+            <path d="m17 9 4 4m0-4-4 4"></path>
+          </svg>
+          <svg class="icon icon-sound" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 10v4h4l5 4V6L8 10H4Z"></path>
+            <path d="M17 9.5a4 4 0 0 1 0 5"></path>
+            <path d="M19.5 7a7.5 7.5 0 0 1 0 10"></path>
+          </svg>
+        </button>
+      </div>
+      <aside class="work-info">
+        <div class="wi-row wi-title"><span class="wi-k">Becoming Palimpsest</span><span class="wi-v">2025</span></div>
+        <div class="wi-row"><span class="wi-k mono">Type</span><span class="wi-v">Interactive installation</span></div>
+        <div class="wi-row"><span class="wi-k mono">Tools</span><span class="wi-v">Concept, system, fabrication</span></div>
+        <div class="wi-row"><span class="wi-k mono">Exhibition</span><span class="wi-v">xxxx</span></div>
+      </aside>
+    </section>
+
+    <header class="proj-hero bp-title-block">
+      <p class="section-label dot">01 — Installation</p>
+      <h1>Becoming Palimpsest</h1>
+      <p class="hook">Placeholder — project text will sit below the opening video.</p>
+    </header>
+
+    <section class="ph-block"><p class="proj-text">Section one — filler content for scrolling.</p></section>
+    <section class="ph-block"><p class="proj-text">Section two — the video + ink background spans this entire page.</p></section>
+    <section class="ph-block"><p class="proj-text">Section three — keep going; the background covers however long the page gets.</p></section>
+    <section class="ph-block"><p class="proj-text">Section four — end of the placeholder.</p></section>
+  </div>
+
+  <script src="../nav-intro.js"></script>
+  <script src="../page-transition.js"></script>
+  <script src="../ink-traces.js"></script>
+  <script src="../scroll-rail.js"></script>
+  <script src="https://player.vimeo.com/api/player.js"></script>
+  <script>
+    window.initInkTraces(document.querySelector(".bp-bg-layer--ink canvas"), {
+      backgroundColor: "#f4f4f4",
+      transparentFade: true,
+    });
+    // Keep the ink canvas buffer matched to the document as content grows/shrinks.
+    new ResizeObserver(() => window.dispatchEvent(new Event("resize")))
+      .observe(document.body);
+
+    (function () {
+      const iframe = document.getElementById("bpVimeoPlayer");
+      const button = document.querySelector(".bp-sound-toggle");
+      if (!iframe || !button || !window.Vimeo) return;
+      const player = new Vimeo.Player(iframe);
+      let muted = true;
+
+      const render = () => {
+        button.classList.toggle("is-muted", muted);
+        button.setAttribute("aria-pressed", String(!muted));
+        button.setAttribute("aria-label", muted ? "Turn video sound on" : "Mute video");
+      };
+
+      player.setMuted(true).catch(() => {});
+      player.setVolume(0).catch(() => {});
+      player.play().catch(() => {});
+      render();
+
+      button.addEventListener("click", async () => {
+        muted = !muted;
+        try {
+          await player.setMuted(muted);
+          await player.setVolume(muted ? 0 : 1);
+          if (!muted) await player.play();
+        } catch (_) {}
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>

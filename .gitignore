@@ -1,0 +1,12 @@
+.DS_Store
+**/.DS_Store
+
+# Local-only development helpers
+.agents/
+.claude/
+.codex/
+.codex-review/
+
+# Original source videos are too large for GitHub Pages and are not currently referenced.
+public/media/Re-membering/*.mov
+

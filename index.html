@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xiaohan Sun — Creative Technologist</title>
+  <meta name="description" content="Selected works at the edge of matter and computation." />
+  <script>
+    var returnWork = null, returnDark = null;
+    try {
+      returnWork = sessionStorage.getItem("portfolioReturnWork");
+      returnDark = sessionStorage.getItem("portfolioReturnDark");
+    } catch (err) {}
+    var routeParams = new URLSearchParams(location.search);
+    var routeWork = routeParams.get("work") || routeParams.get("project") || returnWork;
+    if (routeWork !== null || location.search.includes("panel=")) {
+      document.documentElement.classList.add("route-targeting");
+      // The leaving page reports its own scheme — no panel-order knowledge needed.
+      document.documentElement.classList.add(returnDark === "1" ? "route-dark" : "route-light");
+    } else {
+      // Plain load (a refresh / first visit, not a deep-link to a panel): hold
+      // the content hidden so JS can fade it in gently once the fonts are ready.
+      document.documentElement.classList.add("home-intro");
+    }
+  </script>
+  <style>
+    html.route-targeting,
+    html.route-targeting body {
+      background: #f4f4f4;
+    }
+    html.route-targeting.route-dark,
+    html.route-targeting.route-dark body {
+      background: #0a0a0a;
+    }
+    html.route-targeting.route-light,
+    html.route-targeting.route-light body {
+      background: #f4f4f4;
+    }
+    html.route-targeting body > .topbar,
+    html.route-targeting body > .panel .panel-inner,
+    html.route-targeting body > .sc-index,
+    html.route-targeting body > .sc-counter,
+    html.route-targeting body > .sc-progress {
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+    html.route-arrived body > .topbar,
+    html.route-arrived body > .panel .panel-inner,
+    html.route-arrived body > .sc-index,
+    html.route-arrived body > .sc-counter,
+    html.route-arrived body > .sc-progress {
+      animation: route-project-fade-in 720ms ease both;
+    }
+    @keyframes route-project-fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    /* Gentle content fade-in on a plain home load. The backdrop matches --bg so
+       there's no flash while the content is held at opacity 0; JS adds
+       .home-revealed once the fonts are ready, fading everything in together. */
+    html.home-intro { background: #0a0a0a; }
+    html.home-intro body { opacity: 0; }
+    html.home-intro.home-revealed body {
+      opacity: 1;
+      transition: opacity 900ms ease;
+    }
+    /* On a route/return arrival we land directly on a panel, so the title's
+       scroll-reveal slide must not replay — it would read as a stray ~1s text
+       shift on top of the fade. Snap it to its settled position here; the slide
+       still plays normally when scrolling through the deck. */
+    html.route-targeting .panel.is-active .cap-title .reveal > span,
+    html.route-arrived .panel.is-active .cap-title .reveal > span {
+      transition: none !important;
+      transform: translateY(0) !important;
+    }
+  </style>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@400;500;700&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=89" />
+  <link rel="prefetch" href="work/becoming-palimpsest.html" as="document" />
+  <link rel="prefetch" href="work/superposed-growth.html" as="document" />
+  <link rel="prefetch" href="work/elegy-of-fallen-flowers.html" as="document" />
+</head>
+
+<body>
+  <nav class="topbar mono">
+    <a class="brand" href="#top">XIAOHAN SUN</a>
+    <div class="links">
+      <a href="#work">WORK</a>
+      <a href="#about">ABOUT</a>
+      <a href="#contact">CONTACT</a>
+    </div>
+  </nav>
+
+  <!-- Scroll-down hint: a down chevron centred at the bottom edge (fades out
+       once you scroll off the hero). -->
+  <div class="scroll-down" aria-hidden="true"></div>
+
+  <!-- 0 · HERO -->
+  <section class="panel hero" id="top" data-kind="hero">
+    <div class="panel-inner">
+      <p class="section-label mono">Xiaohan Sun — Creative Technologist</p>
+      <h1 class="hero-name">Matter,<br />in computation.</h1>
+      <p class="hero-lede">
+        Creative technologist and artist tracing how material translates across
+        states — water flowing, crystallising, evaporating. MFA Computational
+        Arts, Goldsmiths.
+      </p>
+    </div>
+  </section>
+
+  <!-- 1 · WORK area — the six works in a simple row. Reveal (left→right slide +
+       name decode) fires when the panel comes into view. Clicking glides to that
+       project's big card below (slug-driven; Cmd/Ctrl-click opens the page). -->
+  <section class="panel worklist" id="work" data-kind="list">
+    <div class="panel-inner work-grid-inner">
+      <div class="work-grid" id="timeline">
+        <a class="wg-item" href="work/morphogenesis.html" data-slug="morphogenesis" style="--i:0" aria-label="Morphogenesis">
+          <span class="wg-thumb" data-empty></span>
+          <span class="wg-name" data-decode>Morphogenesis</span>
+        </a>
+        <a class="wg-item" href="work/becoming-palimpsest.html" data-slug="becoming-palimpsest" style="--i:1" aria-label="Becoming Palimpsest">
+          <span class="wg-thumb"><img src="public/media/becoming-palimpsest/bp_1.jpeg" alt="" loading="lazy" /></span>
+          <span class="wg-name" data-decode>Becoming Palimpsest</span>
+        </a>
+        <a class="wg-item" href="work/superposed-growth.html" data-slug="superposed-growth" style="--i:2" aria-label="Superposed Growth">
+          <span class="wg-thumb"><img src="public/media/superposed-growth/exhibition_1.png" alt="" loading="lazy" /></span>
+          <span class="wg-name" data-decode>Superposed Growth</span>
+        </a>
+        <a class="wg-item" href="work/the-snow-archive.html" data-slug="the-snow-archive" style="--i:3" aria-label="The Snow Archive">
+          <span class="wg-thumb"><video src="public/media/the-snow-archive/snow.mp4" muted preload="metadata"></video></span>
+          <span class="wg-name" data-decode>The Snow Archive</span>
+        </a>
+        <a class="wg-item" href="work/re-membering.html" data-slug="re-membering" style="--i:4" aria-label="Re-membering">
+          <span class="wg-thumb" data-empty></span>
+          <span class="wg-name" data-decode>Re-membering</span>
+        </a>
+        <a class="wg-item" href="work/elegy-of-fallen-flowers.html" data-slug="elegy-of-fallen-flowers" style="--i:5" aria-label="Elegy of Fallen Flowers">
+          <span class="wg-thumb"><video src="public/media/elegy-of-fallen-flowers/1.mp4#t=3" muted preload="metadata"></video></span>
+          <span class="wg-name" data-decode>Elegy of Fallen Flowers</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · PROJECTS — solid colour blocks (the scrollable big cards). -->
+  <section class="panel project scheme-dark" data-kind="project" data-index="0">
+    <div class="panel-inner center">
+      <span class="cap-num dot">01 — Generative</span>
+      <a class="cap-title-link" href="work/morphogenesis.html" data-detail="0" aria-label="Open Morphogenesis">
+        <h2 class="cap-title cap-title--aggregate" aria-label="Morphogenesis">
+          <span class="aggregate-word" data-aggregate-title="MORPHOGENESIS" aria-hidden="true"></span>
+        </h2>
+      </a>
+    </div>
+  </section>
+
+  <section class="panel project scheme-light" data-kind="project" data-index="1">
+    <video class="bp-bg-video" src="public/media/becoming-palimpsest/background.mp4" autoplay muted loop playsinline preload="metadata"></video>
+    <canvas class="ink-bg" data-ink></canvas>
+    <div class="panel-inner center">
+      <span class="cap-num dot">02 — Installation</span>
+      <a class="cap-title-link" href="work/becoming-palimpsest.html" data-detail="1" aria-label="Open Becoming Palimpsest">
+        <h2 class="cap-title cap-title--aggregate" aria-label="Becoming Palimpsest">
+          <span class="aggregate-word" data-aggregate-title="BECOMING PALIMPSEST" aria-hidden="true"></span>
+        </h2>
+      </a>
+    </div>
+  </section>
+
+  <section class="panel project scheme-dark" data-kind="project" data-index="2">
+    <video class="sg-bg-video" src="public/media/superposed-growth/background.mp4" autoplay muted loop playsinline preload="metadata"></video>
+    <div class="panel-inner center">
+      <span class="cap-num dot">03 — Generative</span>
+      <a class="cap-title-link" href="work/superposed-growth.html" data-detail="2" aria-label="Open Superposed Growth">
+        <h2 class="cap-title cap-title--aggregate" aria-label="Superposed Growth">
+          <span class="aggregate-word" data-aggregate-title="SUPERPOSED GROWTH" aria-hidden="true"></span>
+        </h2>
+      </a>
+    </div>
+  </section>
+
+  <section class="panel project scheme-light" data-kind="project" data-index="3">
+    <div class="panel-inner center">
+      <span class="cap-num dot">04 — Archive</span>
+      <a class="cap-title-link" href="work/the-snow-archive.html" data-detail="3" aria-label="Open The Snow Archive">
+        <h2 class="cap-title cap-title--aggregate" aria-label="The Snow Archive">
+          <span class="aggregate-word" data-aggregate-title="THE SNOW ARCHIVE" aria-hidden="true"></span>
+        </h2>
+      </a>
+    </div>
+  </section>
+
+  <section class="panel project scheme-dark" data-kind="project" data-index="4">
+    <div class="panel-inner center">
+      <span class="cap-num dot">05 — Moving Image</span>
+      <a class="cap-title-link" href="work/re-membering.html" data-detail="4" aria-label="Open Re-membering">
+        <h2 class="cap-title cap-title--aggregate" aria-label="Re-membering">
+          <span class="aggregate-word" data-aggregate-title="RE-MEMBERING" aria-hidden="true"></span>
+        </h2>
+      </a>
+    </div>
+  </section>
+
+  <section class="panel project scheme-light" data-kind="project" data-index="5">
+    <div class="panel-inner center">
+      <span class="cap-num dot">06 — Audiovisual</span>
+      <a class="cap-title-link" href="work/elegy-of-fallen-flowers.html" data-detail="5" aria-label="Open Elegy of Fallen Flowers">
+        <h2 class="cap-title cap-title--aggregate" aria-label="Elegy of Fallen Flowers">
+          <span class="aggregate-word" data-aggregate-title="ELEGY OF FALLEN FLOWERS" aria-hidden="true"></span>
+        </h2>
+      </a>
+    </div>
+  </section>
+
+  <!-- 5 · ABOUT -->
+  <section class="panel about" id="about" data-kind="about">
+    <div class="panel-inner">
+      <p class="section-label mono">About</p>
+      <h2 class="about-h">Xiaohan Sun</h2>
+      <p class="about-body">
+        Creative technologist and artist working between physical matter and
+        computation. My practice traces how material translates across states —
+        water flowing, crystallising, evaporating — and what structure is
+        preserved through each change. MFA Computational Arts, Goldsmiths.
+      </p>
+    </div>
+  </section>
+
+  <!-- 6 · CONTACT -->
+  <section class="panel contact" id="contact" data-kind="contact">
+    <div class="panel-inner contact-inner">
+      <div class="contact-block">
+        <p class="section-label mono">Contact</p>
+        <h2 class="contact-h">Let's talk.</h2>
+        <div class="contact-links mono">
+          <a href="mailto:xsun.hannah@gmail.com">xsun.hannah@gmail.com</a>
+          <span>LinkedIn</span>
+          <span>Instagram</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fixed UI (only visible while a project panel dominates) -->
+  <ul class="sc-index mono" id="scIndex">
+    <li><button data-go="0">01</button></li>
+    <li><button data-go="1">02</button></li>
+    <li><button data-go="2">03</button></li>
+    <li><button data-go="3">04</button></li>
+    <li><button data-go="4">05</button></li>
+    <li><button data-go="5">06</button></li>
+  </ul>
+
+  <div class="sc-counter mono">
+    [<span class="cur" id="scCur">01</span>/<span id="scTotal">06</span>]
+  </div>
+
+  <div class="sc-progress" id="scProgress" style="width:0%"></div>
+
+  <div class="project-page-view" id="projectPageView" aria-hidden="true">
+    <div class="project-page-surface">
+      <button class="side-back mono project-page-close" type="button" aria-label="Back to selected work">&larr;</button>
+      <div class="project-page-content" id="projectPageContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      const RETURN_WORK_KEY = "portfolioReturnWork";
+      const RETURN_DARK_KEY = "portfolioReturnDark";
+      const getStoredWork = () => {
+        try { return sessionStorage.getItem(RETURN_WORK_KEY); }
+        catch (err) { return null; }
+      };
+      const clearStoredWork = () => {
+        try { sessionStorage.removeItem(RETURN_WORK_KEY); sessionStorage.removeItem(RETURN_DARK_KEY); }
+        catch (err) {}
+      };
+      const initialParams = new URLSearchParams(location.search);
+      const storedWorkTarget = getStoredWork();
+      const explicitWorkTarget = initialParams.get("work") ?? initialParams.get("project");
+      const explicitPanelTarget = initialParams.get("panel") || location.hash.slice(1);
+      const initialWorkTarget = explicitWorkTarget ?? storedWorkTarget;
+      const hasPanelTarget = !!explicitPanelTarget || initialWorkTarget !== null;
+      const navEntry = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      const isHistoryRestore = navEntry && navEntry.type === "back_forward";
+      if (!hasPanelTarget && !isHistoryRestore) window.scrollTo(0, 0);
+      window.addEventListener("pageshow", (event) => {
+        const restored = event.persisted || isHistoryRestore;
+        if (!hasPanelTarget && !restored) {
+          window.scrollTo(0, 0);
+          if (window.__page) window.__page.toY(0);
+          if (window.__render) window.__render();
+        }
+      });
+
+      const allPanels = [...document.querySelectorAll(".panel")];
+      const projects = allPanels.filter((p) => p.dataset.kind === "project");
+
+      // Slug → big-card index (from each card's own detail link). Returns from a
+      // work page land on the matching card; matched by slug, so reordering or
+      // adding cards in the HTML keeps returns correct (no hardcoded indices).
+      const slugOf = (href) => (href || "").split("/").pop().replace(/\.html.*$/, "");
+      const workToIndex = {};
+      projects.forEach((p, k) => {
+        const link = p.querySelector(".cap-title-link");
+        if (link) workToIndex[slugOf(link.getAttribute("href"))] = k;
+      });
+      const resolveProj = (token) => {
+        if (token == null) return -1;
+        if (Object.prototype.hasOwnProperty.call(workToIndex, token)) return workToIndex[token];
+        if (/^\d+$/.test(token) && projects[+token]) return +token;
+        return -1;
+      };
+
+      // The Selected-Work timeline lives inside the work panel; its container
+      // panel drives the left→right reveal, and items glide to the matching card.
+      const timelineEl = document.getElementById("timeline");
+      const timelinePanel = timelineEl ? timelineEl.closest(".panel") : null;
+      const timelineItems = timelineEl ? [...timelineEl.querySelectorAll(".wg-item")] : [];
+
+      const idxItems = [...document.querySelectorAll("#scIndex li")];
+      const curEl = document.getElementById("scCur");
+      const prog = document.getElementById("scProgress");
+      const total = projects.length;
+      document.getElementById("scTotal").textContent = String(total).padStart(2, "0");
+      let activeProj = null;
+      const pageView = document.getElementById("projectPageView");
+      const pageContent = document.getElementById("projectPageContent");
+      let activePage = -1;
+      let pageInk = null, pageGlow = null;
+
+      const pageTemplates = [
+        {
+          theme: "light",
+          html:
+            '<video class="bp-bg-video bp-bg-video--fixed" src="public/media/becoming-palimpsest/background.mp4" autoplay muted loop playsinline preload="metadata"></video>' +
+            '<canvas class="ink-bg ink-bg--fixed" data-page-ink></canvas>' +
+            '<div class="wrap">' +
+              '<header class="proj-hero"><p class="section-label dot">01 &mdash; Installation</p><h1>Becoming Palimpsest</h1><p class="hook">An installation staging a virtual dialogue between Deleuze and Bergson &mdash; ink traces retaining the present figure: memory, presence, the fold.</p></header>' +
+              '<div class="proj-meta"><div class="field"><span class="k mono">Format</span><span class="v">Interactive installation</span></div><div class="field"><span class="k mono">Role</span><span class="v">Concept, system, fabrication</span></div><div class="field"><span class="k mono">Year</span><span class="v">2025</span></div></div>' +
+              '<div class="stack"><figure><video src="public/media/becoming-palimpsest/example.mp4" controls playsinline preload="metadata"></video><figcaption>Installation in motion &mdash; ink traces accreting over the present figure.</figcaption></figure><figure><img src="public/media/becoming-palimpsest/bp_1.jpeg" alt="Becoming Palimpsest installation view" loading="lazy" /></figure><p class="proj-text">The piece treats the screen as a palimpsest: each viewer&rsquo;s presence is inscribed, then partially erased and overwritten by the next.</p><div class="pair"><figure><img src="public/media/becoming-palimpsest/bp_4.jpg" alt="Becoming Palimpsest detail" loading="lazy" /></figure><figure><img src="public/media/becoming-palimpsest/bp_5.jpg" alt="Becoming Palimpsest detail" loading="lazy" /></figure></div></div>' +
+              '<nav class="proj-nav"><button class="back mono project-page-close" type="button">&larr; Back to title</button><a class="next" href="work/becoming-palimpsest.html"><span class="next-label mono">Permanent link</span><br /><span class="next-title">Open standalone page</span></a></nav>' +
+            '</div>'
+        },
+        {
+          theme: "dark",
+          html:
+            '<video class="sg-bg-video sg-bg-video--fixed" src="public/media/superposed-growth/background.mp4" autoplay muted loop playsinline preload="metadata"></video>' +
+            '<div class="rgb-cursor-glow rgb-cursor-glow--fixed" data-page-glow></div>' +
+            '<div class="wrap">' +
+              '<header class="proj-hero"><p class="section-label dot">02 &mdash; Generative</p><h1>Superposed Growth</h1><p class="hook">A meditation on architectural drawing &mdash; spatial transformation from triangle, square and cylinder, growing from 2D to 3D through a feedback loop.</p></header>' +
+              '<div class="proj-meta"><div class="field"><span class="k mono">Format</span><span class="v">Generative / audiovisual</span></div><div class="field"><span class="k mono">Role</span><span class="v">Concept, system, visuals</span></div><div class="field"><span class="k mono">Year</span><span class="v">2025</span></div></div>' +
+              '<div class="stack"><figure><img src="public/media/superposed-growth/exhibition_1.png" alt="Superposed Growth exhibition view" loading="lazy" /></figure><p class="proj-text">Primitive forms &mdash; triangle, square, cylinder &mdash; are fed back through their own output, each pass lifting the drawing further off the page.</p><div class="pair"><figure><img src="public/media/superposed-growth/Frame%201.png" alt="Superposed Growth frame" loading="lazy" /></figure><figure><img src="public/media/superposed-growth/Frame%202.png" alt="Superposed Growth frame" loading="lazy" /></figure></div><figure><video src="public/media/superposed-growth/visual1-1.mp4" controls playsinline preload="metadata"></video></figure></div>' +
+              '<nav class="proj-nav"><button class="back mono project-page-close" type="button">&larr; Back to title</button><a class="next" href="work/superposed-growth.html"><span class="next-label mono">Permanent link</span><br /><span class="next-title">Open standalone page</span></a></nav>' +
+            '</div>'
+        },
+        {
+          theme: "dark",
+          html:
+            '<div class="wrap">' +
+              '<header class="proj-hero"><p class="section-label dot">03 &mdash; Audiovisual</p><h1>Elegy of Fallen Flowers<span class="sub">Zang Hua Yin</span></h1><p class="hook">An audiovisual work for percussion performance &mdash; the causal cycle of water and falling petals.</p></header>' +
+              '<div class="proj-meta"><div class="field"><span class="k mono">Format</span><span class="v">Audiovisual / live performance</span></div><div class="field"><span class="k mono">Role</span><span class="v">Concept, visuals, sound</span></div><div class="field"><span class="k mono">Year</span><span class="v">2025</span></div></div>' +
+              '<div class="stack"><figure><video src="public/media/elegy-of-fallen-flowers/1.mp4" controls playsinline preload="metadata"></video></figure><div class="pair"><figure><video src="public/media/elegy-of-fallen-flowers/2.mp4" controls playsinline preload="metadata"></video></figure><figure><video src="public/media/elegy-of-fallen-flowers/3.mp4" controls playsinline preload="metadata"></video></figure></div><p class="proj-text">Each gesture of the performer sets water and petals in motion; the system reads that motion and lets it fall, scatter, and settle in turn.</p></div>' +
+              '<nav class="proj-nav"><button class="back mono project-page-close" type="button">&larr; Back to title</button><a class="next" href="work/elegy-of-fallen-flowers.html"><span class="next-label mono">Permanent link</span><br /><span class="next-title">Open standalone page</span></a></nav>' +
+            '</div>'
+        }
+      ];
+
+      function initPageEffects(i) {
+        if (i === 0 && window.initInkTraces) {
+          pageInk = window.initInkTraces(pageContent.querySelector("[data-page-ink]"), {
+            backgroundColor: "#f4f4f4",
+            transparentFade: true,
+          });
+        }
+        if (i === 1 && window.initCursorGlow) {
+          pageGlow = window.initCursorGlow(pageContent.querySelector("[data-page-glow]"));
+        }
+        pageContent.querySelectorAll(".sg-bg-video").forEach((v) => { v.playbackRate = 0.55; });
+      }
+
+      // Tear down the overlay's effects so their global listeners + timers
+      // don't pile up every time a project page is reopened.
+      function destroyPageEffects() {
+        if (pageInk && pageInk.destroy) pageInk.destroy();
+        if (pageGlow && pageGlow.destroy) pageGlow.destroy();
+        pageInk = null;
+        pageGlow = null;
+      }
+
+      function openProjectPage(i) {
+        const tpl = pageTemplates[i];
+        if (!tpl || !pageView || !pageContent) return;
+        activePage = i;
+        pageContent.innerHTML = tpl.html;
+        pageView.className = "project-page-view theme-" + tpl.theme;
+        pageView.setAttribute("aria-hidden", "false");
+        document.body.classList.add("project-page-open");
+        requestAnimationFrame(() => {
+          pageView.classList.add("is-open");
+          initPageEffects(i);
+        });
+      }
+
+      function closeProjectPage() {
+        if (activePage < 0) return;
+        pageView.classList.add("is-closing");
+        setTimeout(() => {
+          pageView.className = "project-page-view";
+          pageView.setAttribute("aria-hidden", "true");
+          destroyPageEffects();
+          pageContent.innerHTML = "";
+          document.body.classList.remove("project-page-open");
+          activePage = -1;
+        }, 560);
+      }
+
+      function syncProjectMedia(activeIndex) {
+        projects.forEach((panel, k) => {
+          panel.querySelectorAll("video").forEach((video) => {
+            if (k === activeIndex) {
+              const play = video.play();
+              if (play && play.catch) play.catch(() => {});
+            } else {
+              video.pause();
+            }
+          });
+        });
+      }
+
+      function setProject(i) {
+        if (i === activeProj) return;
+        activeProj = i;
+        projects.forEach((p, k) => p.classList.toggle("is-active", k === i));
+        syncProjectMedia(i);
+        idxItems.forEach((li, k) => li.classList.toggle("is-active", k === i));
+        curEl.textContent = String(i + 1).padStart(2, "0");
+        prog.style.width = ((i + 1) / total) * 100 + "%";
+      }
+
+      // Invisible scroll spacer (one slot per panel) gives the page its height.
+      const spacer = document.createElement("div");
+      spacer.id = "deck-spacer";
+      const slots = [];
+      for (let i = 0; i < allPanels.length; i++) {
+        const slot = document.createElement("div");
+        slot.className = "deck-slot";
+        spacer.appendChild(slot);
+        slots.push(slot);
+      }
+      document.body.appendChild(spacer);
+
+      // Pin each slot to the live innerHeight (not CSS 100vh) so the totals
+      // match the deck math exactly — otherwise sub-pixel drift over many
+      // panels leaves the last one (About) stranded under the grey veil.
+      function sizeSlots() {
+        const h = window.innerHeight;
+        slots.forEach((s) => (s.style.height = h + "px"));
+      }
+      sizeSlots();
+      window.addEventListener("resize", sizeSlots);
+
+      const targetPanelFromRoute = () => {
+        const pi = resolveProj(initialWorkTarget);
+        if (pi >= 0) return projects[pi];
+        if (explicitPanelTarget) {
+          return allPanels.find((pn) => pn.id === explicitPanelTarget);
+        }
+        return null;
+      };
+      const routeTargetPanel = targetPanelFromRoute();
+      const routeTargetIndex = routeTargetPanel ? allPanels.indexOf(routeTargetPanel) : -1;
+      const routeTargetY = routeTargetIndex >= 0 ? routeTargetIndex * window.innerHeight : 0;
+      if (routeTargetIndex >= 0) {
+        window.scrollTo(0, routeTargetY);
+        document.documentElement.style.scrollBehavior = "auto";
+      }
+
+      // Fixed-deck renderer: the panel entering in the scroll direction slides
+      // over and COVERS the others, greying in until it fully fills the screen
+      // — works the same scrolling up or down.
+      let trans = null;
+      let lastScroll = window.scrollY;
+      function render() {
+        const H = window.innerHeight;
+        const p = window.scrollY / H;
+        const a = Math.floor(p + 1e-4);
+        const frac = p - a;
+        const dir = window.scrollY > lastScroll ? 1 : window.scrollY < lastScroll ? -1 : trans ? trans.dir : 1;
+        lastScroll = window.scrollY;
+        if (frac < 0.004) trans = null;
+        else if (!trans || trans.base !== a) trans = { base: a, dir };
+
+        for (let i = 0; i < allPanels.length; i++) {
+          let ty = i <= a ? 0 : 100; // below current: stacked at 0; ahead: parked below
+          let z = i;
+          let veil = 0;
+          if (trans) {
+            const b = trans.base;
+            if (trans.dir > 0) {
+              // scrolling down — next panel covers up from the bottom
+              if (i === b + 1) { ty = (1 - frac) * 100; z = 1000; veil = 1 - frac; }
+            } else {
+              // scrolling up — previous panel covers down from the top
+              if (i === b) { ty = -frac * 100; z = 1000; veil = frac; }
+              else if (i === b + 1) { ty = 0; z = b + 1; }
+            }
+          }
+          const el = allPanels[i];
+          el.style.transform = "translateY(" + ty.toFixed(3) + "%)";
+          el.style.zIndex = z;
+          el.style.setProperty("--veil", veil.toFixed(3));
+        }
+
+        const aboutPanel = allPanels.find((pn) => pn.dataset.kind === "about");
+        const aboutInner = aboutPanel && aboutPanel.querySelector(".panel-inner");
+        if (aboutInner) {
+          const aboutIdx = allPanels.indexOf(aboutPanel);
+          const contactProgress = Math.max(0, Math.min(1, p - aboutIdx));
+          const scale = 1;
+          const x = 0;
+          const y = contactProgress * -22;
+          aboutInner.style.transform = "translate(" + x.toFixed(2) + "vw, " + y.toFixed(2) + "vh) scale(" + scale.toFixed(3) + ")";
+          aboutInner.style.opacity = String(1 - contactProgress * 0.08);
+        }
+
+        // Hero text slides out to the left + fades as you scroll down off the
+        // first panel; scrolling back up reverses it (slides in from the left +
+        // fades in). Completes by ~50% scroll, before the rising panel covers it.
+        const heroPanel = allPanels.find((pn) => pn.dataset.kind === "hero");
+        const heroInner = heroPanel && heroPanel.querySelector(".panel-inner");
+        if (heroInner) {
+          const hp = Math.max(0, Math.min(1, (p - allPanels.indexOf(heroPanel)) / 0.5));
+          heroInner.style.transform = "translateX(" + (hp * -40).toFixed(2) + "vw)";
+          heroInner.style.opacity = String(1 - hp);
+        }
+
+        const idx = Math.max(0, Math.min(allPanels.length - 1, Math.round(p)));
+        const el = allPanels[idx];
+        const navNeedsLight =
+          el.classList.contains("scheme-dark") ||
+          el.dataset.kind === "about" ||
+          el.dataset.kind === "contact";
+        document.body.classList.toggle("nav-light", navNeedsLight);
+        document.body.classList.toggle("nav-dark", !navNeedsLight);
+        if (el.dataset.kind === "project") {
+          document.body.classList.add("show-ui");
+          setProject(+el.dataset.index);
+        } else {
+          document.body.classList.remove("show-ui");
+          // Leaving the deck for a non-project panel (hero / work list): clear the
+          // active project so its title reveal re-arms — otherwise activeProj stays
+          // put and scrolling back into the SAME project skips the slide.
+          setProject(-1);
+        }
+        // Reveal the timeline (left→right + name decode) once it's the panel in view.
+        if (timelinePanel) {
+          const onTimeline = el === timelinePanel;
+          timelinePanel.classList.toggle("is-active", onTimeline);
+          if (onTimeline && window.__revealTimeline) window.__revealTimeline();
+        }
+      }
+      window.addEventListener("scroll", render, { passive: true });
+      window.addEventListener("resize", render);
+      window.__render = render;
+
+      // Glide to a panel by its slot index
+      const goIndex = (i, instant = false) => {
+        const y = i * window.innerHeight;
+        if (instant) {
+          if (window.__page) window.__page.jumpTo(y);   // pin spring pos+target → no glide, no bounce
+          window.scrollTo({ top: y, behavior: "auto" });
+          render();
+        } else if (window.__page) window.__page.toY(y);
+        else window.scrollTo({ top: y, behavior: "smooth" });
+      };
+      const jump = (i) => goIndex(allPanels.indexOf(projects[i]));
+      idxItems.forEach((li) =>
+        li.querySelector("button").addEventListener("click", (e) => jump(+e.currentTarget.dataset.go))
+      );
+      document.querySelectorAll('a[href^="#"]').forEach((aEl) =>
+        aEl.addEventListener("click", (e) => {
+          const id = aEl.getAttribute("href").slice(1);
+          const t = allPanels.find((pn) => pn.id === id);
+          if (t) {
+            e.preventDefault();
+            if (activePage >= 0) closeProjectPage();   // nav works while the overlay is open
+            const ti = allPanels.indexOf(t);
+            const ci = Math.round(window.scrollY / window.innerHeight);
+            // Adjacent panels keep the glide (e.g. About → Contact); longer hops
+            // jump straight there so you don't flick through every panel between.
+            goIndex(ti, Math.abs(ti - ci) > 1);
+          }
+        })
+      );
+
+      const goHash = () => {
+        const params = new URLSearchParams(location.search);
+        const workToken = params.get("work") ?? params.get("project") ?? getStoredWork();
+        const pi = resolveProj(workToken);
+        if (workToken !== null) {
+          if (pi >= 0) {
+            const i = allPanels.indexOf(projects[pi]);
+            goIndex(i, true);
+            requestAnimationFrame(() => goIndex(i, true));
+            setTimeout(() => goIndex(i, true), 80);
+            clearStoredWork();
+            history.replaceState(null, "", location.pathname);
+          }
+          return;
+        }
+        const id = params.get("panel") || location.hash.slice(1);
+        if (!id) return;
+        const t = allPanels.find((pn) => pn.id === id);
+        if (t) {
+          const i = allPanels.indexOf(t);
+          goIndex(i, true);
+          requestAnimationFrame(() => goIndex(i, true));
+          setTimeout(() => goIndex(i, true), 80);
+          if (params.has("panel")) {
+            history.replaceState(null, "", location.pathname);
+          }
+        }
+      };
+      window.addEventListener("hashchange", goHash);
+      window.addEventListener("pageshow", (event) => {
+        // Only handle genuine back/forward (bfcache) restores here: on those the
+        // main route flow below never re-runs, so this is the one chance to land
+        // on the stored project. On a normal (re)load the main flow already owns
+        // the arrival — running this too would fire the reveal a second time.
+        if (!event.persisted) return;
+        const storedWork = getStoredWork();
+        if (storedWork === null) return;
+        const pi = resolveProj(storedWork);
+        if (pi < 0) return clearStoredWork();
+        const i = allPanels.indexOf(projects[pi]);
+        goIndex(i, true);
+        requestAnimationFrame(() => goIndex(i, true));
+        document.documentElement.classList.add("route-arrived");
+        setTimeout(() => document.documentElement.classList.remove("route-arrived"), 760);
+        clearStoredWork();
+      });
+      goHash();
+      if (routeTargetIndex >= 0) goIndex(routeTargetIndex, true);
+      render();
+      const revealRoute = () => {
+        if (routeTargetIndex >= 0) goIndex(routeTargetIndex, true);
+        clearStoredWork();
+        document.documentElement.classList.remove("route-targeting");
+        if (routeTargetIndex >= 0) {
+          document.documentElement.classList.add("route-arrived");
+          setTimeout(() => document.documentElement.classList.remove("route-arrived"), 760);
+        }
+        document.documentElement.style.scrollBehavior = "";
+      };
+      const revealOnNextFrame = () =>
+        requestAnimationFrame(() => requestAnimationFrame(revealRoute));
+      // When we arrive over a hidden (route-targeting) deck, the caption renders
+      // in Doto + PP Supply Mono, and both are centred — so if we unveil before those fonts have loaded,
+      // the text first paints in a fallback, then swaps to a different width and
+      // re-centres: a horizontal shift. Wait until the caption fonts are ready
+      // (capped, so a slow font can never trap the UI behind the veil).
+      if (document.documentElement.classList.contains("route-targeting") &&
+          document.fonts && document.fonts.load) {
+        const captionFontsReady = Promise.all([
+          document.fonts.load('500 18px "Doto"'),
+          document.fonts.load('400 64px "PP Supply Mono"'),
+        ]).catch(() => {});
+        Promise.race([
+          captionFontsReady,
+          new Promise((resolve) => setTimeout(resolve, 700)),
+        ]).then(revealOnNextFrame);
+      } else {
+        revealOnNextFrame();
+      }
+
+      // Plain home load: fade the content in once the fonts are ready, so the
+      // text eases in rather than popping (display: block keeps it hidden until
+      // the font loads). Capped so a slow/failed font never leaves it blank.
+      if (document.documentElement.classList.contains("home-intro")) {
+        const reveal = () =>
+          requestAnimationFrame(() =>
+            document.documentElement.classList.add("home-revealed"));
+        const fontsReady = (document.fonts && document.fonts.ready) || Promise.resolve();
+        Promise.race([
+          fontsReady,
+          new Promise((resolve) => setTimeout(resolve, 1500)),
+        ]).then(reveal);
+      }
+
+      // ---- Project title aggregation: title letters shuffle, then settle ----------
+      (function () {
+        const words = [...document.querySelectorAll(".aggregate-word[data-aggregate-title]")];
+        if (!words.length) return;
+        const offsets = [
+          [-6, -3], [4, 2], [-3, 4], [7, -2], [-4, -1], [3, 3],
+          [-7, 1], [5, -4], [-2, 2], [6, 1], [-5, -3], [2, 4],
+          [-3, -2], [5, 3], [-6, 2], [3, -3],
+        ];
+
+        const shuffle = (arr) => {
+          const out = arr.slice();
+          for (let i = out.length - 1; i > 0; i--) {
+            const j = (Math.random() * (i + 1)) | 0;
+            [out[i], out[j]] = [out[j], out[i]];
+          }
+          return out;
+        };
+        words.forEach((word) => {
+          const finalText = word.dataset.aggregateTitle || "";
+          const panel = word.closest(".panel");
+          const letterPool = [...finalText].filter((ch) => ch !== " ");
+          word.innerHTML = "";
+          const chars = [...finalText].map((ch, i) => {
+            const span = document.createElement("span");
+            span.className = "aggregate-char" + (ch === " " ? " aggregate-char--space" : "");
+            span.dataset.final = ch;
+            span.textContent = ch === " " ? "\u00a0" : ch;
+            const off = offsets[i % offsets.length];
+            span.style.setProperty("--sx", off[0] + "px");
+            span.style.setProperty("--sy", off[1] + "px");
+            span.style.setProperty("--d", (i * 28) + "ms");
+            word.appendChild(span);
+            return span;
+          });
+
+          let timer = 0;
+          const play = () => {
+            clearInterval(timer);
+            const start = performance.now();
+            timer = setInterval(() => {
+              const t = performance.now() - start;
+              const shuffled = shuffle(letterPool);
+              let si = 0;
+              chars.forEach((span, i) => {
+                const final = span.dataset.final || "";
+                if (final === " ") return;
+                const resolved = t > 360 + i * 30;
+                span.textContent = resolved ? final : shuffled[si++ % shuffled.length];
+              });
+              if (t > 900) {
+                clearInterval(timer);
+                chars.forEach((span) => {
+                  span.textContent = span.dataset.final === " " ? "\u00a0" : span.dataset.final;
+                });
+              }
+            }, 42);
+          };
+
+          if (panel) {
+            new MutationObserver(() => {
+              if (panel.classList.contains("is-active")) play();
+            }).observe(panel, { attributes: true, attributeFilter: ["class"] });
+            if (panel.classList.contains("is-active")) play();
+          }
+        });
+      })();
+
+      // ---- Work timeline: decode each name on first reveal ----------
+      // The left→right slide-in is pure CSS (.timeline-panel.is-active + per-item
+      // --i stagger); here we just scramble each name (0/1 → letters → title),
+      // matching the nav intro. Runs once, the first time the panel is in view.
+      (function () {
+        if (!timelinePanel) return;
+        const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%&*<>?/+=-_:;";
+        const BINARY = "01";
+        const pick = (s) => s.charAt((Math.random() * s.length) | 0);
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const decode = (el, delay) => {
+          const finalText = el.textContent;
+          const chars = finalText.split("");
+          const binaryMs = 160, duration = 620, tick = 45;
+          const startAt = performance.now() + delay;
+          let last = -1;
+          const frame = (now) => {
+            const t = now - startAt;
+            if (t < 0) { requestAnimationFrame(frame); return; }
+            if (t >= duration) { el.textContent = finalText; return; }
+            if (now - last < tick) { requestAnimationFrame(frame); return; }
+            last = now;
+            let out = "";
+            if (t < binaryMs) {
+              out = chars.map((c) => (c === " " ? " " : pick(BINARY))).join("");
+            } else {
+              const prog = (t - binaryMs) / (duration - binaryMs);
+              const resolved = Math.floor(prog * chars.length);
+              for (let i = 0; i < chars.length; i++) {
+                out += chars[i] === " " ? " " : i < resolved ? chars[i] : pick(LETTERS);
+              }
+            }
+            el.textContent = out;
+            requestAnimationFrame(frame);
+          };
+          requestAnimationFrame(frame);
+        };
+        let done = false;
+        window.__revealTimeline = function () {
+          if (done) return;
+          done = true;
+          if (reduce) return;
+          const names = [...timelinePanel.querySelectorAll(".wg-name[data-decode]")];
+          names.forEach((el, i) => decode(el, 220 + i * 130)); // left→right, in step with the slide
+        };
+      })();
+      // A grid item glides to its big card below (Cmd/Ctrl-click still opens
+      // the standalone work page via the href).
+      timelineItems.forEach((node) => {
+        node.addEventListener("click", (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          const pi = resolveProj(node.dataset.slug);
+          if (pi >= 0) { e.preventDefault(); jump(pi); }
+        });
+      });
+      // Clicking a project title navigates straight to its standalone page
+      // (the <a href="work/…"> default). The in-page overlay is no longer used.
+      pageView.addEventListener("click", (e) => {
+        // The close buttons close.
+        if (e.target.closest(".project-page-close")) { closeProjectPage(); return; }
+        // Keep genuine controls usable (links, video controls, form fields)…
+        if (e.target.closest("a, video, audio, button, input, textarea, select, [controls]")) return;
+        // …but a click anywhere else (backdrop, text, images) returns to the deck.
+        closeProjectPage();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeProjectPage();
+      });
+    })();
+
+    // ---- Spring smooth-scroll engine (desktop) ---------------------
+    // Weighty inertia + a soft overshoot/settle on stop, replacing the
+    // browser's rigid CSS scroll-snap. Touch devices keep native scroll.
+    (function () {
+      if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+      const docEl = document.documentElement;
+      const maxY = () => docEl.scrollHeight - window.innerHeight;
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+      let pos = window.scrollY;
+      let target = pos;
+      let vel = 0;
+      let last = performance.now();
+      // Spring stiffness/damping. Normally "firm" (fast, responsive); during the
+      // first phase of a settle we soften it so the panel drifts slowly toward
+      // the edge (the pause feel), then firm it back up to snap home.
+      const FIRM_K = 90, FIRM_D = 18;   // < critical ≈ 19 → gentle overshoot/bounce
+      const SOFT_K = 24, SOFT_D = 13;   // gentle, slow, no bounce
+      let K = FIRM_K;
+      let D = FIRM_D;
+
+      function frame(now) {
+        const dt = Math.min((now - last) / 1000, 0.032);
+        last = now;
+        const a = -K * (pos - target) - D * vel;
+        vel += a * dt;
+        pos += vel * dt;
+        if (Math.abs(pos - target) < 0.4 && Math.abs(vel) < 0.4) {
+          pos = target; vel = 0;
+        }
+        window.scrollTo({ top: pos, behavior: "instant" });
+        if (window.__render) window.__render();
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+
+      const snapEdge = () =>
+        clamp(Math.round(target / window.innerHeight) * window.innerHeight, 0, maxY());
+
+      // When you stop scrolling mid-transition, aim at the nearest edge but in
+      // two phases: first SOFT (the panel eases over slowly — that slowness reads
+      // as a pause), then FIRM (it snaps the rest of the way at the normal speed).
+      // round() keeps the >half → next / <half → back threshold.
+      const STOP_MS = 130;   // idle gap that counts as "stopped scrolling"
+      const SOFT_MS = 260;   // length of the slow phase before the spring firms up
+      let idle, firmTimer;
+      function settle() {
+        target = snapEdge();
+        K = SOFT_K; D = SOFT_D;          // drift over slowly…
+        clearTimeout(firmTimer);
+        firmTimer = setTimeout(() => { K = FIRM_K; D = FIRM_D; }, SOFT_MS); // …then snap home
+      }
+      window.addEventListener(
+        "wheel",
+        (e) => {
+          if (document.body.classList.contains("project-page-open")) return;
+          e.preventDefault();
+          K = FIRM_K; D = FIRM_D;        // active scrolling stays responsive
+          clearTimeout(firmTimer);
+          target = clamp(target + e.deltaY, 0, maxY());
+          clearTimeout(idle);
+          idle = setTimeout(settle, STOP_MS);
+        },
+        { passive: false }
+      );
+
+      window.addEventListener("keydown", (e) => {
+        if (document.body.classList.contains("project-page-open")) return;
+        const navKeys = ["ArrowDown", "PageDown", " ", "ArrowUp", "PageUp", "Home", "End"];
+        if (!navKeys.includes(e.key)) return;
+        K = FIRM_K; D = FIRM_D; clearTimeout(firmTimer);   // key jumps are firm
+        const i = Math.round(target / window.innerHeight);
+        if (["ArrowDown", "PageDown", " "].includes(e.key)) {
+          e.preventDefault(); target = clamp((i + 1) * window.innerHeight, 0, maxY());
+        } else if (["ArrowUp", "PageUp"].includes(e.key)) {
+          e.preventDefault(); target = clamp((i - 1) * window.innerHeight, 0, maxY());
+        } else if (e.key === "Home") { target = 0; }
+        else if (e.key === "End") { target = maxY(); }
+      });
+
+      window.addEventListener("resize", () => {
+        K = FIRM_K; D = FIRM_D; clearTimeout(firmTimer);
+        target = snapEdge();
+      });
+
+      window.__page = {
+        toY: (y) => (target = clamp(y, 0, maxY())),
+        // Snap both the spring position and target (no glide / overshoot) —
+        // used for instant route jumps so returning to a panel doesn't bounce.
+        jumpTo: (y) => { target = clamp(y, 0, maxY()); pos = target; vel = 0; },
+      };
+    })();
+  </script>
+
+  <!-- Nav "decode" intro animation -->
+  <script src="nav-intro.js"></script>
+  <script src="cursor-crosshair.js?v=2"></script>
+
+  <!-- Interactive backgrounds for the big project cards (ink + cursor glow). -->
+  <script src="ink-traces.js"></script>
+  <script src="cursor-glow.js"></script>
+  <script>
+    window.initInkTraces(
+      document.querySelector('.panel.project[data-index="1"] .ink-bg'),
+      { backgroundColor: "#f4f4f4", transparentFade: true }
+    );
+    // Disabled on the Superposed Growth title card while testing performance:
+    // the full-screen blurred canvas trail was expensive on some GPUs.
+    // window.initCursorGlow(document.querySelector('.panel.project[data-index="2"] .rgb-cursor-glow'));
+    document.querySelectorAll(".sg-bg-video").forEach((v) => { v.playbackRate = 0.55; });
+  </script>
+
+  <!-- Show the scroll-down hint whenever there's more below; hide near the bottom. -->
+  <script>
+    (function () {
+      var cue = document.querySelector(".scroll-down");
+      if (!cue) return;
+      var update = function () {
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        // Visible while there's more below (hero, timeline, about); hidden at the end.
+        cue.style.opacity = max - window.scrollY < 60 ? "0" : "";
+      };
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+      update();
+    })();
+  </script>
+</body>
+</html>
